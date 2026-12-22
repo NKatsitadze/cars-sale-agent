@@ -63,6 +63,10 @@ export const conversationRepository = {
     await set(conversationId, { status: 'ended', endReason });
   },
 
+  async deleteForListing(listingId: ObjectId): Promise<void> {
+    await (await conversations()).deleteMany({ listingId });
+  },
+
   async ensureIndexes(): Promise<void> {
     const collection = await conversations();
     await Promise.all([

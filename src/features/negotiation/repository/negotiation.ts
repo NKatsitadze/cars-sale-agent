@@ -42,6 +42,10 @@ export const negotiationRepository = {
     await (await negotiations()).updateOne({ _id: negotiationId }, { $set: { dealId: null, updatedAt: new Date() } });
   },
 
+  async deleteForListing(listingId: ObjectId): Promise<void> {
+    await (await negotiations()).deleteMany({ listingId });
+  },
+
   async ensureIndexes(): Promise<void> {
     const collection = await negotiations();
     await Promise.all([

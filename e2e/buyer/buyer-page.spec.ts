@@ -30,6 +30,15 @@ test.describe('Buyer page', () => {
     await expect(page.getByPlaceholder('This chat is closed')).toBeDisabled();
   });
 
+  test('links to the privacy page, which explains what is kept and for how long', async ({ page }) => {
+    await page.goto(`/s/${await seedListing()}`);
+    await page.getByRole('link', { name: 'How your data is handled' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Privacy and how the assistant works' })).toBeVisible();
+    await expect(page.getByText(/deleted 30 days after your last message/)).toBeVisible();
+    await expect(page.getByText(/never shown to buyers or to the AI/)).toBeVisible();
+  });
+
   test('an unknown link is a 404', async ({ page }) => {
     const response = await page.goto('/s/zzzzzzzzzz');
 

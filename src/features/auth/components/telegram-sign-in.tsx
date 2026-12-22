@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { AuthErrorMessage } from '@/features/auth/components/auth-error-message';
 import { useTelegramSignIn } from '@/features/auth/hooks/use-telegram-sign-in';
 import { useAuthStore } from '@/features/auth/hooks/useAuthStore';
@@ -44,6 +46,7 @@ export const TelegramSignIn = () => {
         )}
 
         <AuthErrorMessage />
+        <Link href="/privacy" className="text-center text-xs text-muted-foreground underline-offset-4 hover:underline">Privacy and how it works</Link>
       </CardContent>
     </Card>
   );

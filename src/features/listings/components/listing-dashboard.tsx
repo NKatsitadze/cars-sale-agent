@@ -1,6 +1,7 @@
 import { UnansweredQuestions } from '@/features/chat/components/unanswered-questions';
 import { DealsList } from '@/features/deals/components/deals-list';
 import { type Deal } from '@/features/deals/types/deal';
+import { DeleteListingButton } from '@/features/listings/components/delete-listing-button';
 import { ListingShare } from '@/features/listings/components/listing-share';
 import { ListingStatusControls } from '@/features/listings/components/listing-status-controls';
 import { type Listing } from '@/features/listings/types/listing';
@@ -29,6 +30,7 @@ export const ListingDashboard = ({ listing, url, deals, questions }: ListingDash
       {listing.status !== 'sold' && <ListingShare listing={listing} url={url} />}
       {deals.length === 0 && <DealsList deals={deals} />}
       <UnansweredQuestions questions={questions} />
+      <DeleteListingButton listingId={listing.id} />
     </div>
   );
 };

@@ -57,4 +57,15 @@ test.describe("A car's status", () => {
     await page.goto(buyerPath);
     await expect(page.getByText('This car has been sold.')).toBeVisible();
   });
+
+  test('deletes a car and everything about it, after asking', async ({ page }) => {
+    const buyerPath = await publishCar(page);
+
+    await page.getByRole('button', { name: 'Delete this car and its data' }).click();
+    await expect(page.getByRole('alertdialog')).toContainText("buyers' numbers");
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
+
+    await expect(page).toHaveURL(/\/dashboard$/);
+    expect((await page.goto(buyerPath))?.status()).toBe(404);
+  });
 });

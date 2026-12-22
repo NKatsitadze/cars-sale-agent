@@ -39,6 +39,8 @@ export type DealDocument = {
   createdAt: Date;
   updatedAt: Date;
   expiresAt: Date;
+  /** When the deal reached a final status; the record (with the buyer's phone) is deleted 30 days later. */
+  closedAt: Date | null;
 };
 
 export type StoredDeal = WithId<DealDocument>;

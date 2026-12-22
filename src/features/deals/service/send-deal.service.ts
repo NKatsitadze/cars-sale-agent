@@ -37,7 +37,7 @@ export async function sendDealService({
   const dealId = await dealRepository.create({
     listingId: listing._id, sellerId: listing.sellerId, negotiationId: negotiation._id, conversationId: conversation._id,
     kind, price, askingPrice: listing.askingPrice, currency: listing.currency, trade, acceptedFlaws, viewingTime,
-    buyer: { name: buyer.name, phone: buyer.phone, telegramChatId: buyer.telegramChatId }, status: 'sent', sellerMessageId: null,
+    buyer: { name: buyer.name, phone: buyer.phone, telegramChatId: buyer.telegramChatId }, status: 'sent', sellerMessageId: null, closedAt: null,
     createdAt: now, updatedAt: now, expiresAt: new Date(now.getTime() + DEAL_EXPIRY_HOURS * 3_600_000),
   });
   if (!(await negotiationRepository.claimDeal(negotiation._id, dealId))) {

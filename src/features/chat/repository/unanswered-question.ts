@@ -20,6 +20,10 @@ export const unansweredQuestionRepository = {
     return [...new Set(rows.map((row) => row.question))];
   },
 
+  async deleteForListing(listingId: ObjectId): Promise<void> {
+    await (await questions()).deleteMany({ listingId });
+  },
+
   async ensureIndexes(): Promise<void> {
     const collection = await questions();
     await Promise.all([

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const parse = vi.hoisted(() => vi.fn());
 vi.mock('@/shared/lib/anthropic', () => ({ anthropic: { get: () => ({ messages: { parse } }) } }));
-vi.mock('@/features/listings/repository/draft-limit', () => ({ draftLimitRepository: { count: vi.fn() } }));
+vi.mock('@/features/listings/repository/draft-limit', () => ({ draftLimitRepository: { count: vi.fn(), countToday: vi.fn() } }));
 
 import { draftLimitRepository } from '@/features/listings/repository/draft-limit';
 
@@ -19,6 +19,7 @@ describe('draftListingService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(draftLimitRepository.count).mockResolvedValue(1);
+    vi.mocked(draftLimitRepository.countToday).mockResolvedValue(1);
     parse.mockResolvedValue({ stop_reason: 'end_turn', parsed_output: draft });
   });
 
@@ -48,6 +49,13 @@ describe('draftListingService', () => {
 
   it('refuses after too many drafts in the window, before any model call', async () => {
     vi.mocked(draftLimitRepository.count).mockResolvedValue(11);
+
+    await expect(draftListingService({ sellerId: 's1', text: 'x', photos: [] })).resolves.toEqual({ data: { error: 'RATE_LIMITED' }, status: 429 });
+    expect(parse).not.toHaveBeenCalled();
+  });
+
+  it('stops at the app-wide daily cap, whatever the seller', async () => {
+    vi.mocked(draftLimitRepository.countToday).mockResolvedValue(301);
 
     await expect(draftListingService({ sellerId: 's1', text: 'x', photos: [] })).resolves.toEqual({ data: { error: 'RATE_LIMITED' }, status: 429 });
     expect(parse).not.toHaveBeenCalled();

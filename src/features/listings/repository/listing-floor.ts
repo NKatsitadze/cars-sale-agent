@@ -19,6 +19,10 @@ export const listingFloorRepository = {
     return floor?.floorPrice ?? null;
   },
 
+  async delete(listingId: ObjectId): Promise<void> {
+    await (await floors()).deleteOne({ listingId });
+  },
+
   async ensureIndexes(): Promise<void> {
     await (await floors()).createIndex({ listingId: 1 }, { unique: true });
   },

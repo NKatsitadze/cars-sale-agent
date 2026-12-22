@@ -6,6 +6,7 @@ import { type ContentBlockParam } from '@anthropic-ai/sdk/resources/messages';
 import { DRAFT_SYSTEM_PROMPT } from '@/features/listings/constants/draft-prompt';
 import {
   DRAFT_WINDOW_SECONDS,
+  DRAFTS_DAILY_CAP,
   DRAFTS_PER_WINDOW,
   LISTING_DRAFT_MAX_TOKENS,
   LISTING_DRAFT_MODEL,
@@ -25,7 +26,9 @@ export async function draftListingService({ sellerId, text, photos }: DraftListi
   if (!listingText && photos.length === 0) return { data: { error: 'EMPTY_LISTING' }, status: 400 };
 
   const used = await draftLimitRepository.count(sellerId, DRAFT_WINDOW_SECONDS);
-  if (used > DRAFTS_PER_WINDOW) return { data: { error: 'RATE_LIMITED' }, status: 429 };
+  if (used > DRAFTS_PER_WINDOW || (await draftLimitRepository.countToday()) > DRAFTS_DAILY_CAP) {
+    return { data: { error: 'RATE_LIMITED' }, status: 429 };
+  }
 
   const content: ContentBlockParam[] = [
     ...photos.map((photo): ContentBlockParam => ({ type: 'image', source: { type: 'base64', media_type: photo.mediaType, data: photo.data } })),

@@ -12,3 +12,6 @@ export const MAX_LISTING_TEXT_LENGTH = 5_000;
 /** Drafts one seller may request per window (each one is a paid model call). */
 export const DRAFTS_PER_WINDOW = 10;
 export const DRAFT_WINDOW_SECONDS = 3_600;
+
+/** AI listing reads for the whole app per day: a hard ceiling on what free seller sign-ups can spend. */
+export const DRAFTS_DAILY_CAP = 300;

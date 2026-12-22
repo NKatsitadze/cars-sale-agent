@@ -277,3 +277,14 @@ Paid steps follow the usual rule: an estimate first, then Nika's OK for that run
   - SMS-verified buyers follow their deal on the car's page (no Telegram notices); the same number means the same
     negotiation whichever way they verified;
   - after verifying, the agent goes on with the offer the buyer already named instead of asking for it again.
+- **Milestone 8 done:**
+  - error reports: tokens and keys are scrubbed from everything sent to Sentry (the Telegram Bot API puts the bot token
+    in its URLs, which end up in breadcrumbs and spans), and `sendDefaultPii` is off;
+  - retention: chats, negotiations and unanswered questions 30 days after the last activity; deals 30 days after they
+    close (open deals are kept); SMS codes 5 minutes; photos never stored;
+  - "Delete this car and its data" on the seller's car page: buyers with open deals are told, then the car, its floor,
+    chats, numbers, negotiations, deals and questions are deleted;
+  - an app-wide daily cap on AI listing reads (300), on top of the per-seller limit;
+  - a privacy page (`/privacy`), linked from the buyer page and sign-in.
+  - **For launch (milestone 10):** set a monthly spend limit on the Anthropic workspace; add a contact line to the
+    privacy page; sellers can't yet delete their whole account (only each car).

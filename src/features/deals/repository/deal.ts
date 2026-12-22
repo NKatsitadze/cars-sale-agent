@@ -2,6 +2,7 @@ import 'server-only';
 
 import { type ObjectId } from 'mongodb';
 
+import { CLOSED_DEAL_TTL_SECONDS } from '@/features/deals/constants/deals';
 import { type DealDocument, type DealStatus, type StoredDeal } from '@/features/deals/types/deal';
 import { mongo } from '@/shared/lib/mongo';
 
@@ -28,11 +29,16 @@ export const dealRepository = {
     await (await deals()).updateOne({ _id: dealId }, { $set: { sellerMessageId } });
   },
 
-  /** Moves a deal on only if it is still in one of `from`, so two taps (or a tap and the expiry) can't both win. */
+  /**
+   * Moves a deal on only if it is still in one of `from`, so two taps (or a tap and the expiry) can't both win.
+   * A final status starts the 30-day countdown to deletion.
+   */
   async transition(dealId: ObjectId, from: DealStatus[], to: DealStatus): Promise<StoredDeal | null> {
+    const now = new Date();
+    const closedAt = OPEN_DEAL_STATUSES.includes(to) ? null : now;
     return (await deals()).findOneAndUpdate(
       { _id: dealId, status: { $in: from } },
-      { $set: { status: to, updatedAt: new Date() } },
+      { $set: { status: to, updatedAt: now, closedAt } },
       { returnDocument: 'after' },
     );
   },
@@ -49,8 +55,16 @@ export const dealRepository = {
     return (await deals()).find({ listingId }).sort({ createdAt: -1 }).limit(50).toArray();
   },
 
+  async deleteForListing(listingId: ObjectId): Promise<void> {
+    await (await deals()).deleteMany({ listingId });
+  },
+
   async ensureIndexes(): Promise<void> {
     const collection = await deals();
-    await Promise.all([collection.createIndex({ listingId: 1, createdAt: -1 }), collection.createIndex({ status: 1, expiresAt: 1 })]);
+    await Promise.all([
+      collection.createIndex({ listingId: 1, createdAt: -1 }),
+      collection.createIndex({ status: 1, expiresAt: 1 }),
+      collection.createIndex({ closedAt: 1 }, { expireAfterSeconds: CLOSED_DEAL_TTL_SECONDS }),
+    ]);
   },
 };
