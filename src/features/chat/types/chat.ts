@@ -1,0 +1,89 @@
+import { type MessageParam } from '@anthropic-ai/sdk/resources/messages';
+import { type ObjectId, type WithId } from 'mongodb';
+
+import { type DealStatus } from '@/features/deals/types/deal';
+import { type StoredListing } from '@/features/listings/types/listing';
+
+/** A buyer who verified their own phone number through the Telegram bot. */
+export type ChatBuyer = { name: string; phone: string; telegramUserId: number; telegramChatId: number; verifiedAt: Date };
+
+export type ConversationStatus = 'open' | 'ended';
+
+/** Why the agent ended a chat. */
+export type EndReason = 'abusive' | 'scam' | 'spam';
+
+/** One buyer device's chat about one car. Deleted 30 days after the last message. */
+export type ConversationDocument = {
+  listingId: ObjectId;
+  deviceId: string;
+  /** The facts the agent answers from, frozen when the chat started, so the prompt never changes under the history. */
+  factSheet: string;
+  /** Exactly what the model saw, in order. Append-only: earlier turns are never edited. */
+  messages: MessageParam[];
+  buyerMessages: number;
+  buyer: ChatBuyer | null;
+  verificationRequested: boolean;
+  /** The deal sent from this chat, kept in step with what the seller decides. */
+  dealStatus: DealStatus | null;
+  status: ConversationStatus;
+  endReason: EndReason | null;
+  createdAt: Date;
+  lastActivityAt: Date;
+};
+
+export type StoredConversation = WithId<ConversationDocument>;
+
+/** A chat bubble: only the buyer's words and the agent's replies, never tool calls or notes. */
+export type ChatMessage = { role: 'buyer' | 'agent'; text: string };
+
+/** What the buyer's page shows. */
+export type ChatView = {
+  messages: ChatMessage[];
+  verified: boolean;
+  verificationRequested: boolean;
+  dealStatus: DealStatus | null;
+  ended: boolean;
+};
+
+export type ChatResponse = { chat: ChatView };
+
+/** What one tool call does, as the agent reads it. Prices in it are the only seller prices the agent may say. */
+export type AgentToolOutput = Record<string, string | number | boolean>;
+
+/** Everything a tool may use: the car (with its seller id, for the deal) and this chat. Never the floor. */
+export type AgentToolContext = { listing: StoredListing; conversation: StoredConversation };
+
+export type AgentToolServiceParams<Input> = AgentToolContext & { input: Input };
+
+export type RunAgentToolServiceParams = AgentToolContext & { name: string; input: unknown };
+
+export type AgentTurnServiceParams = AgentToolContext & { text: string; now: Date };
+
+export type SendChatMessageServiceParams = { slug: string; deviceId: string; ip: string; text: string };
+
+export type GetChatServiceParams = { slug: string; deviceId: string | undefined };
+
+export type VerifyBuyerServiceParams = { slug: string; deviceId: string | undefined; token: string };
+
+/** Client-side state of the chat panel. */
+export type VerificationStep = 'idle' | 'waiting' | 'verifying' | 'expired';
+
+export type ChatState = ChatView & {
+  /** The car this panel is about; set when the buyer page opens. */
+  slug: string;
+  carName: string;
+  /** Sold or paused: the page shows the car but takes no messages. */
+  closed: boolean;
+  loaded: boolean;
+  sending: boolean;
+  verificationStep: VerificationStep;
+  verificationLink: { token: string; url: string } | null;
+};
+
+export type ChatStore = ChatState & {
+  open: (car: { slug: string; carName: string; closed: boolean }) => void;
+  setChat: (chat: ChatView) => void;
+  addBuyerMessage: (text: string) => void;
+  setSending: (sending: boolean) => void;
+  setVerification: (step: VerificationStep, link?: { token: string; url: string } | null) => void;
+};

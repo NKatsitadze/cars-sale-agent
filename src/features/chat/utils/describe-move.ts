@@ -1,0 +1,45 @@
+import { type AgentToolOutput } from '@/features/chat/types/chat';
+import { type PublicListing } from '@/features/listings/types/listing';
+import { formatPrice } from '@/features/listings/utils/format-price';
+import { MAX_BUYER_OFFERS } from '@/features/negotiation/constants/negotiation';
+import { type NegotiationMove } from '@/features/negotiation/types/negotiation';
+
+type Terms = Pick<PublicListing, 'askingPrice' | 'currency' | 'dealType'>;
+
+const NEXT_STEPS = 'Check that the buyer accepts the known flaws, agree a viewing time, then call propose_deal.';
+
+/**
+ * Turns the engine's move into what the agent reads: a result, the one price it may say, and what to do next.
+ * Written in code, so the model never has to work out a number. There is no floor to leak: the move doesn't hold it.
+ */
+export function describeMove({ action, price: movePrice, state }: NegotiationMove, terms: Terms): AgentToolOutput {
+  const price = formatPrice(movePrice, terms.currency);
+  const offersLeft = Math.max(0, MAX_BUYER_OFFERS - state.offersMade);
+  switch (action) {
+    case 'hold':
+      return {
+        result: 'price_holds', price, offers_left: offersLeft,
+        next: `The price stays ${price}. Ask what makes the buyer think it is worth less.`,
+      };
+    case 'counter':
+      return {
+        result: 'counter', price, offers_left: offersLeft,
+        next: `The seller comes down to ${price}. Offer this price, without saying whether it could go lower.`,
+      };
+    case 'accept':
+      return terms.dealType === 'offers-only'
+        ? { result: 'offer_to_pass_on', price, next: `You can't agree a price, but the seller gets this offer of ${price} and decides. ${NEXT_STEPS}` }
+        : { result: 'agreed', price, next: `${price} is agreed, subject to the viewing. ${NEXT_STEPS}` };
+    case 'forward':
+      return { result: 'offer_to_pass_on', price, next: `You can't agree to ${price}, but you can pass it on as an offer; the seller decides. ${NEXT_STEPS}` };
+    case 'final':
+      return { result: 'best_and_final', price, next: `${price} is the best and final price. The buyer can take it; if they offer again, call make_offer.` };
+    case 'end':
+      return { result: 'no_deal', price, next: 'There is no deal at that price and the negotiation is closed. Thank the buyer politely.' };
+    case 'suspicious': {
+      const asking = formatPrice(terms.askingPrice, terms.currency);
+      const next = `Far above the asking price, a common scam pattern. Don't accept. The price is ${asking}; no payment happens before the viewing.`;
+      return { result: 'suspicious_offer', price: asking, next };
+    }
+  }
+}

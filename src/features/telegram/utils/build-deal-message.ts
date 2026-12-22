@@ -1,0 +1,43 @@
+import { type DealMessageInput } from '@/features/telegram/types/telegram';
+import { dealButtons } from '@/features/telegram/utils/deal-buttons';
+import { type TelegramReplyMarkup } from '@/shared/types/telegram';
+
+type DealMessage = { text: string; replyMarkup: TelegramReplyMarkup };
+
+const NOT_AGREED = 'Nothing is agreed yet: you decide whether to take it.';
+
+/** The first lines: what kind of deal, and what is on the table. */
+function headline(deal: DealMessageInput, money: (amount: number) => string): string[] {
+  const asked = `(you asked ${money(deal.askingPrice)})`;
+  if (deal.trade) {
+    const { item, cashFromBuyer, cashFromSeller } = deal.trade;
+    const fromSeller = cashFromSeller > 0 ? [`The buyer asks you to add ${money(cashFromSeller)}`] : [];
+    const cash = cashFromBuyer > 0 ? [`Plus ${money(cashFromBuyer)} from the buyer`] : fromSeller;
+    return [`🔄 Trade offer for your ${deal.carTitle}`, '', `Offered: ${item}`, ...cash, `Your asking price: ${money(deal.askingPrice)}`, NOT_AGREED];
+  }
+  if (deal.kind === 'offer') return [`💬 Offer for your ${deal.carTitle}`, '', `Offer: ${money(deal.price)} ${asked}`, NOT_AGREED];
+  return [`🚗 Deal for your ${deal.carTitle}`, '', `Price: ${money(deal.price)} ${asked}`, 'Agreed subject to the viewing.'];
+}
+
+/**
+ * The seller's deal message. Plain text: Telegram makes the phone number tappable to call, and buyer-written text
+ * (the name, a trade item) can't inject formatting. Inline buttons can't hold a tel: link, so calling happens from the text.
+ */
+export function buildDealMessage(deal: DealMessageInput): DealMessage {
+  const money = (amount: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: deal.currency, maximumFractionDigits: 0 }).format(amount);
+  const flaws = deal.acceptedFlaws.length ? deal.acceptedFlaws.map((flaw) => `• ${flaw}`).join('\n') : '• none listed';
+  const [title = '', blank = '', ...terms] = headline(deal, money);
+  const text = [
+    title,
+    blank,
+    `Buyer: ${deal.buyerName}, ${deal.buyerPhone} (verified)`,
+    ...terms,
+    'The buyer accepted these known flaws:',
+    flaws,
+    `Viewing: ${deal.viewingTime}`,
+    '',
+    'Call the buyer, then tap In progress, or decline. A deal left unanswered expires after 48 hours.',
+  ].join('\n');
+
+  return { text, replyMarkup: dealButtons(deal.dealId, 'new') };
+}

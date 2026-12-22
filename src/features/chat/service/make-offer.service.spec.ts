@@ -1,0 +1,95 @@
+import { ObjectId } from 'mongodb';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/features/chat/repository/conversation', () => ({ conversationRepository: { requestVerification: vi.fn() } }));
+vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { findFloor: vi.fn() } }));
+vi.mock('@/features/deals/repository/deal', () => ({ dealRepository: { findById: vi.fn(async () => ({ status: 'in-progress' })) } }));
+vi.mock('@/features/negotiation/repository/negotiation', () => ({ negotiationRepository: { findOrStart: vi.fn(), save: vi.fn() } }));
+
+import { conversationRepository } from '@/features/chat/repository/conversation';
+import { type StoredConversation } from '@/features/chat/types/chat';
+import { listingFloorRepository } from '@/features/listings/repository/listing-floor';
+import { type StoredListing } from '@/features/listings/types/listing';
+import { negotiationRepository } from '@/features/negotiation/repository/negotiation';
+import { type StoredNegotiation } from '@/features/negotiation/types/negotiation-record';
+import { startNegotiation } from '@/features/negotiation/utils/start-negotiation';
+
+import { makeOfferService } from './make-offer.service';
+
+const listing = { _id: new ObjectId(), askingPrice: 10_000, currency: 'USD', style: 'normal', dealType: 'inspection' } as StoredListing;
+const buyer = { name: 'Levan', phone: '+995555000000', telegramUserId: 1, telegramChatId: 2, verifiedAt: new Date() };
+const verified = { _id: new ObjectId(), buyer } as StoredConversation;
+const negotiation = (extra: Partial<StoredNegotiation> = {}) =>
+  ({ _id: new ObjectId(), state: startNegotiation(10_000), outcome: null, dealId: null, ...extra }) as StoredNegotiation;
+const offer = (amount: number, conversation = verified, car = listing) => makeOfferService({ listing: car, conversation, input: { amount } });
+
+describe('makeOfferService', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(listingFloorRepository.findFloor).mockResolvedValue(9_000);
+    vi.mocked(negotiationRepository.findOrStart).mockResolvedValue(negotiation());
+  });
+
+  it('asks an unverified buyer to verify first, and counts nothing', async () => {
+    const { data } = await offer(9_000, { _id: verified._id, buyer: null } as StoredConversation);
+
+    expect(data).toMatchObject({ result: 'needs_verification' });
+    expect(conversationRepository.requestVerification).toHaveBeenCalledWith(verified._id);
+    expect(negotiationRepository.findOrStart).not.toHaveBeenCalled();
+  });
+
+  it("runs the offer through the engine on the buyer's own negotiation and saves the new state", async () => {
+    const { data, status } = await offer(8_000);
+
+    expect(status).toBe(200);
+    expect(data).toMatchObject({ result: 'price_holds', price: '10,000 USD', offers_left: 2 });
+    expect(negotiationRepository.findOrStart).toHaveBeenCalledWith(listing._id, buyer.phone, 10_000);
+    expect(vi.mocked(negotiationRepository.save).mock.lastCall?.slice(1)).toEqual([
+      { currentPrice: 10_000, lastBuyerOffer: 8_000, offersMade: 1, status: 'open' }, null,
+    ]);
+  });
+
+  it('records an agreed price as a deal, and as an offer on an offers-only car', async () => {
+    await offer(10_000);
+    expect(vi.mocked(negotiationRepository.save).mock.lastCall?.[2]).toEqual({ kind: 'deal', price: 10_000 });
+
+    await offer(10_000, verified, { ...listing, dealType: 'offers-only' });
+    expect(vi.mocked(negotiationRepository.save).mock.lastCall?.[2]).toEqual({ kind: 'offer', price: 10_000 });
+  });
+
+  it("records a passed-on last offer at the buyer's own amount", async () => {
+    vi.mocked(negotiationRepository.findOrStart).mockResolvedValue(
+      negotiation({ state: { currentPrice: 10_000, lastBuyerOffer: 8_500, offersMade: 2, status: 'open' } }),
+    );
+
+    const { data } = await offer(9_100);
+
+    expect(data).toMatchObject({ result: 'offer_to_pass_on', price: '9,100 USD' });
+    expect(vi.mocked(negotiationRepository.save).mock.lastCall?.[2]).toEqual({ kind: 'offer', price: 9_100 });
+  });
+
+  it('does not reopen a settled negotiation or one whose deal was sent', async () => {
+    vi.mocked(negotiationRepository.findOrStart).mockResolvedValueOnce(negotiation({ outcome: { kind: 'deal', price: 9_800 } }));
+    expect((await offer(5_000)).data).toMatchObject({ result: 'agreed', price: '9,800 USD' });
+
+    vi.mocked(negotiationRepository.findOrStart).mockResolvedValueOnce(negotiation({ outcome: { kind: 'offer', price: 9_000 } }));
+    expect((await offer(8_500)).data).toMatchObject({ result: 'offer_to_pass_on', next: expect.stringContaining("The buyer's own offer of 9,000 USD") });
+
+    vi.mocked(negotiationRepository.findOrStart).mockResolvedValueOnce(negotiation({ dealId: new ObjectId() }));
+    expect((await offer(5_000)).data).toMatchObject({ result: 'deal_in_progress' });
+
+    expect(negotiationRepository.save).not.toHaveBeenCalled();
+  });
+
+  it('never puts the floor in what the agent reads', async () => {
+    const outputs = await Promise.all([5_000, 8_999, 9_000, 9_400].map((amount) => offer(amount)));
+
+    expect(JSON.stringify(outputs)).not.toMatch(/9,000|9000/);
+  });
+
+  it('fails loudly if a car somehow has no floor', async () => {
+    vi.mocked(listingFloorRepository.findFloor).mockResolvedValue(null);
+
+    await expect(offer(9_000)).rejects.toThrow('has no floor');
+  });
+});

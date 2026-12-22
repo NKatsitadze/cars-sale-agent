@@ -1,0 +1,40 @@
+/** Claude Haiku 5.5: fast and cheap. Code decides every price, so the model only has to talk well and follow rules. */
+export const CHAT_MODEL = 'claude-haiku-5-5';
+
+/** Room for (low-effort) thinking plus a short reply or a tool call. */
+export const CHAT_MAX_TOKENS = 2_000;
+
+/** Model calls per buyer message: a tool call or two, then the reply. */
+export const MAX_AGENT_ROUNDS = 4;
+
+export const MAX_BUYER_MESSAGE_CHARS = 500;
+
+/** Messages per chat. Enough for a real negotiation, not for burning model calls. */
+export const MAX_BUYER_MESSAGES = 40;
+
+/** Rate limits on buyer messages: per device, per network address, and for the whole app per day. */
+export const CHAT_DEVICE_LIMIT = 30;
+export const CHAT_IP_LIMIT = 60;
+export const CHAT_LIMIT_WINDOW_SECONDS = 3_600;
+export const CHAT_DAILY_LIMIT = 2_000;
+
+/** One message at a time per chat; a stuck lock frees itself after this long. */
+export const CHAT_LOCK_SECONDS = 60;
+
+export const DEVICE_COOKIE = 'buyerDevice';
+export const DEVICE_COOKIE_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
+export const DEVICE_ID_PATTERN = /^[a-f0-9]{32}$/;
+
+/** Chats are deleted 30 days after the last message. */
+export const CONVERSATION_TTL_SECONDS = 30 * 24 * 60 * 60;
+
+/** Stored as the agent's reply when the model declines or a turn can't finish, so the chat stays usable. */
+export const AGENT_FALLBACK_REPLY = "Sorry, I couldn't answer that. Could you put it another way?";
+
+/** What the page sends for the buyer once their phone is verified, so the agent carries on (e.g. with their offer). */
+export const VERIFIED_NOTE = "✅ I've verified my phone number.";
+
+export const CHAT_POLL_MS = 2_000;
+
+/** Buyers and sellers are in Georgia for now: the date note the agent sees is in this time zone. */
+export const CHAT_TIME_ZONE = 'Asia/Tbilisi';

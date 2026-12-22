@@ -1,0 +1,52 @@
+# Dependencies
+node_modules
+
+# Build outputs
+.next
+dist
+build
+out
+
+# Testing
+coverage
+test-results
+playwright-report
+playwright
+e2e
+junit.xml
+results.xml
+**/*.spec.ts
+**/*.spec.tsx
+
+# Version control & tooling
+.git
+.gitignore
+.github
+.husky
+.claude
+.vscode
+.idea
+.history
+.DS_Store
+
+# Environment variables (provide at runtime)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Documentation
+*.md
+
+# Config files not needed in the image
+*.tsbuildinfo
+vitest.config.ts
+vitest.setup.ts
+playwright.config.ts

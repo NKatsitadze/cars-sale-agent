@@ -1,0 +1,77 @@
+import 'server-only';
+
+import { type ContentBlock, type MessageParam, type TextBlockParam, type ToolResultBlockParam } from '@anthropic-ai/sdk/resources/messages';
+
+import { AGENT_RULES } from '@/features/chat/constants/agent-prompt';
+import { AGENT_TOOLS } from '@/features/chat/constants/agent-tools';
+import { AGENT_FALLBACK_REPLY, CHAT_MAX_TOKENS, CHAT_MODEL, CHAT_TIME_ZONE, MAX_AGENT_ROUNDS } from '@/features/chat/constants/chat';
+import { conversationRepository } from '@/features/chat/repository/conversation';
+import { runAgentToolService } from '@/features/chat/service/run-agent-tool.service';
+import { type AgentTurnServiceParams } from '@/features/chat/types/chat';
+import { anthropic } from '@/shared/lib/anthropic';
+import { type ServiceResult } from '@/shared/types/common';
+
+/**
+ * What gets saved: the reply without its thinking blocks. They are only needed inside the turn's own tool loop, and a
+ * saved one would be refused (Haiku 5.5's history check) once the rules or tools change, breaking every older chat.
+ */
+const withoutThinking = (content: ContentBlock[]): MessageParam => ({
+  role: 'assistant',
+  content: content.filter((block) => block.type !== 'thinking' && block.type !== 'redacted_thinking'),
+});
+
+const sentOn = (now: Date) =>
+  `(Message sent on ${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: CHAT_TIME_ZONE })}.)`;
+
+/**
+ * One buyer message and the agent's answer: a manual tool loop, so each tool sees this chat and its side effects
+ * (offer counted, deal sent) are saved round by round. The saved history is append-only. A turn that can't finish
+ * (a refusal, the token or round cap) ends with a fixed reply, so the chat stays usable.
+ */
+export async function agentTurnService({ listing, conversation, text, now }: AgentTurnServiceParams): Promise<ServiceResult<{ replied: true }>> {
+  const done = { data: { replied: true as const }, status: 200 };
+  const append = (messages: MessageParam[], fromBuyer = false) => conversationRepository.append(conversation._id, messages, { fromBuyer });
+
+  const buyerTurn: MessageParam = { role: 'user', content: [{ type: 'text', text: sentOn(now) }, { type: 'text', text }] };
+  await append([buyerTurn], true);
+
+  const history: MessageParam[] = [...conversation.messages, buyerTurn];
+  const system: TextBlockParam[] = [
+    { type: 'text', text: AGENT_RULES },
+    { type: 'text', text: conversation.factSheet, cache_control: { type: 'ephemeral' } },
+  ];
+
+  for (let round = 0; round < MAX_AGENT_ROUNDS; round += 1) {
+    const response = await anthropic.get().messages.create({
+      model: CHAT_MODEL,
+      max_tokens: CHAT_MAX_TOKENS,
+      system,
+      tools: AGENT_TOOLS,
+      messages: history,
+      thinking: { type: 'adaptive' },
+      output_config: { effort: 'low' },
+    });
+    const assistant: MessageParam = { role: 'assistant', content: response.content };
+    const toolUses = response.content.filter((block) => block.type === 'tool_use');
+
+    if (response.stop_reason === 'end_turn' && toolUses.length === 0) {
+      const hasText = response.content.some((block) => block.type === 'text' && block.text.trim());
+      if (!hasText) break;
+      await append([withoutThinking(response.content)]);
+      return done;
+    }
+    if (response.stop_reason !== 'tool_use') break;
+
+    const results: ToolResultBlockParam[] = [];
+    for (const toolUse of toolUses) {
+      const { data } = await runAgentToolService({ listing, conversation, name: toolUse.name, input: toolUse.input });
+      results.push({ type: 'tool_result', tool_use_id: toolUse.id, content: JSON.stringify(data), is_error: 'error' in data });
+    }
+    const toolTurn: MessageParam = { role: 'user', content: results };
+    await append([withoutThinking(response.content), toolTurn]);
+    history.push(assistant, toolTurn);
+  }
+
+  await append([{ role: 'assistant', content: AGENT_FALLBACK_REPLY }]);
+  return done;
+}
