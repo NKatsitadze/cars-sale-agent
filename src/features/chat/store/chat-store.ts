@@ -6,6 +6,7 @@ const DEFAULT_CHAT_STATE: ChatState = {
   slug: '',
   carName: '',
   closed: false,
+  smsEnabled: false,
   messages: [],
   verified: false,
   verificationRequested: false,

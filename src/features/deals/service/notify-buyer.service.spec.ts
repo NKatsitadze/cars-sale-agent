@@ -24,6 +24,14 @@ describe('notifyBuyerService', () => {
     expect(telegram.sendMessage).toHaveBeenCalledWith(5, 'The seller of the Toyota Prius 2015 declined your offer of 9,000 USD. Thanks for your interest.');
   });
 
+  it('only updates the page for a buyer verified by SMS (no Telegram chat to write to)', async () => {
+    const smsDeal = { ...deal, buyer: { ...deal.buyer, telegramChatId: null } } as StoredDeal;
+
+    expect((await notifyBuyerService({ deal: smsDeal, notice: 'in-progress', carTitle: 'car' })).data).toEqual({ told: false });
+    expect(conversationRepository.setDealStatus).toHaveBeenCalledWith(deal.conversationId, 'in-progress');
+    expect(telegram.sendMessage).not.toHaveBeenCalled();
+  });
+
   it("doesn't fail when the buyer blocked the bot, only reports it", async () => {
     const error = new Error('403 blocked');
     vi.mocked(telegram.sendMessage).mockRejectedValue(error);

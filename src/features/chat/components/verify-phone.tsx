@@ -1,5 +1,6 @@
 'use client';
 
+import { SmsVerify } from '@/features/chat/components/sms-verify';
 import { useVerifyPhone } from '@/features/chat/hooks/use-verify-phone';
 import { useChatStore } from '@/features/chat/hooks/useChatStore';
 import { TelegramLinkPanel } from '@/features/telegram/components/telegram-link-panel';
@@ -8,7 +9,7 @@ import { Spinner } from '@/shared/components/ui/spinner';
 
 /** Offers need a verified phone: one buyer, one negotiation. The seller gets the number only if a deal is agreed. */
 export const VerifyPhone = () => {
-  const { verificationStep, verificationLink } = useChatStore();
+  const { verificationStep, verificationLink, smsEnabled } = useChatStore();
   const { start } = useVerifyPhone();
 
   return (
@@ -25,6 +26,7 @@ export const VerifyPhone = () => {
           {verificationStep === 'expired' ? 'Try again with Telegram' : 'Verify with Telegram'}
         </Button>
       )}
+      {smsEnabled && verificationStep !== 'waiting' && verificationStep !== 'verifying' && <SmsVerify />}
     </div>
   );
 };

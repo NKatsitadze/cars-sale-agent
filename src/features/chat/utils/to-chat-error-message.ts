@@ -8,6 +8,12 @@ const MESSAGES: Record<string, string> = {
   BUSY: 'Still answering your last message.',
   LINK_NOT_CONFIRMED: "Your phone wasn't verified. Please try again.",
   NO_CHAT: 'Send a message first, then verify your phone.',
+  INVALID_PHONE: 'Enter a Georgian mobile number, like 555 12 34 56.',
+  WRONG_CODE: "That code isn't right. Please check it and try again.",
+  CODE_EXPIRED: 'That code expired or was used up. Send a new one.',
+  SMS_FAILED: "We couldn't send the SMS. Please try again, or use Telegram.",
+  SMS_UNAVAILABLE: 'SMS codes are not available right now. Please use Telegram.',
+  ALREADY_VERIFIED: 'Your phone is already verified.',
 };
 
 /** A short, buyer-friendly line for a failed chat request. */

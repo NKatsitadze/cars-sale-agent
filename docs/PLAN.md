@@ -268,3 +268,12 @@ Paid steps follow the usual rule: an estimate first, then Nika's OK for that run
   - the chat shows where the buyer's deal stands; the agent is told too (declined, expired…) and won't send another.
   - **Not yet:** editing a published car (answering the unanswered questions comes with it). Conversation fixes noted
     by Nika: carry the offer through phone verification instead of asking again; check viewing-days wording.
+- **Milestone 7 done (code; needs Nika's sender.ge key for real SMS):**
+  - buyers can verify with an SMS code instead of Telegram: Georgian mobiles only (+995 5…), 6-digit code valid 5
+    minutes, 3 tries, only a keyed hash stored; limits of 3 codes per number, 5 per device and 10 per network address
+    an hour, and a hard cap of 100 SMS a day for the whole app;
+  - sender.ge `send.php` (informational SMS, key in the body); a refused send is undone and the buyer told to retry or
+    use Telegram; without a key, development logs the code instead of sending, and production hides the SMS option;
+  - SMS-verified buyers follow their deal on the car's page (no Telegram notices); the same number means the same
+    negotiation whichever way they verified;
+  - after verifying, the agent goes on with the offer the buyer already named instead of asking for it again.

@@ -32,6 +32,8 @@ export const ServerEnvSchema = z.object({
   REDIS_SENTINELS: z.preprocess(emptyToUndefined, RedisSentinelsSchema.optional()),
   CAR_AGENT_ANTHROPIC_API_KEY: optionalString,
   TELEGRAM_BOT_TOKEN: optionalString,
+  /** sender.ge API key for buyer phone codes. Unset: no SMS (in development the code is logged instead). */
+  SENDER_GE_API_KEY: optionalString,
   TELEGRAM_WEBHOOK_SECRET: z.preprocess(
     emptyToUndefined,
     z.string().regex(/^[A-Za-z0-9_-]{32,256}$/, '32–256 letters, digits, _ or - (openssl rand -hex 32)').optional(),

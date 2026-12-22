@@ -11,7 +11,8 @@ import { type DealKind } from '@/features/negotiation/types/negotiation-record';
  */
 export type DealStatus = 'sent' | 'in-progress' | 'declined' | 'expired' | 'sold' | 'fell-through' | 'closed';
 
-export type DealBuyer = { name: string; phone: string; telegramChatId: number };
+/** `telegramChatId` is null for a buyer verified by SMS: they follow their deal on the car's page. */
+export type DealBuyer = { name: string; phone: string; telegramChatId: number | null };
 
 /** What a buyer offered in a trade: an item, and cash in at most one direction. */
 export type TradeOffer = { item: string; cashFromBuyer: number; cashFromSeller: number };

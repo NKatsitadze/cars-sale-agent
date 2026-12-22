@@ -33,7 +33,10 @@ export async function submitTradeService({
   input,
 }: AgentToolServiceParams<SubmitTradeInputType>): Promise<ServiceResult<AgentToolOutput>> {
   if (!conversation.buyer) {
-    return ok({ result: 'needs_verification', next: 'Before a trade offer the buyer verifies their phone number with the button under the chat.' });
+    return ok({
+      result: 'needs_verification',
+      next: 'Before a trade offer the buyer verifies their phone number (under the chat). Once they have, call submit_trade again with the same details.',
+    });
   }
   const negotiation = await negotiationRepository.find(listing._id, conversation.buyer.phone);
   if (negotiation?.dealId) return ok(dealStatusOutput((await dealRepository.findById(negotiation.dealId))?.status ?? 'sent'));

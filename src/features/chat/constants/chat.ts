@@ -38,3 +38,14 @@ export const CHAT_POLL_MS = 2_000;
 
 /** Buyers and sellers are in Georgia for now: the date note the agent sees is in this time zone. */
 export const CHAT_TIME_ZONE = 'Asia/Tbilisi';
+
+/** SMS codes: 6 digits, valid 5 minutes, 3 tries. */
+export const SMS_CODE_TTL_SECONDS = 300;
+export const SMS_MAX_ATTEMPTS = 3;
+
+/** SMS cost money: codes per number, device and network address per hour, and a hard cap for the whole app per day. */
+export const SMS_PHONE_LIMIT = 3;
+export const SMS_DEVICE_LIMIT = 5;
+export const SMS_IP_LIMIT = 10;
+export const SMS_LIMIT_WINDOW_SECONDS = 3_600;
+export const SMS_DAILY_CAP = 100;

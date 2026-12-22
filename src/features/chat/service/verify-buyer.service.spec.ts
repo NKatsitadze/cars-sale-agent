@@ -32,7 +32,7 @@ describe('verifyBuyerService', () => {
     expect(status).toBe(200);
     expect(data).toMatchObject({ chat: { verified: true } });
     expect(conversationRepository.setBuyer).toHaveBeenCalledWith(conversation._id, {
-      name: 'Levan', phone: '+995555000000', telegramUserId: 42, telegramChatId: 7, verifiedAt: expect.any(Date),
+      name: 'Levan', phone: '+995555000000', verifiedBy: 'telegram', telegramUserId: 42, telegramChatId: 7, verifiedAt: expect.any(Date),
     });
   });
 

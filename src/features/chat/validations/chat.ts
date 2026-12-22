@@ -11,4 +11,8 @@ export const ChatMessageInputSchema = z.object({
 
 export const VerifyBuyerInputSchema = z.object({ token: z.string().regex(TELEGRAM_LINK_TOKEN_PATTERN) });
 
+export const SendSmsCodeInputSchema = z.object({ phone: z.string().trim().min(9).max(25) });
+
+export const VerifySmsCodeInputSchema = z.object({ code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code') });
+
 export type ChatMessageInputType = z.infer<typeof ChatMessageInputSchema>;

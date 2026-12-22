@@ -4,8 +4,21 @@ import { type ObjectId, type WithId } from 'mongodb';
 import { type DealStatus } from '@/features/deals/types/deal';
 import { type StoredListing } from '@/features/listings/types/listing';
 
-/** A buyer who verified their own phone number through the Telegram bot. */
-export type ChatBuyer = { name: string; phone: string; telegramUserId: number; telegramChatId: number; verifiedAt: Date };
+/** How the buyer proved the phone number is theirs. */
+export type VerifiedBy = 'telegram' | 'sms';
+
+/**
+ * A buyer with a verified phone number (+995…). Telegram ids are set only for a Telegram check; an SMS-verified buyer
+ * hears about their deal on the car's page (and from the seller's call), not in Telegram.
+ */
+export type ChatBuyer = {
+  name: string;
+  phone: string;
+  verifiedBy: VerifiedBy;
+  telegramUserId: number | null;
+  telegramChatId: number | null;
+  verifiedAt: Date;
+};
 
 export type ConversationStatus = 'open' | 'ended';
 
@@ -65,6 +78,15 @@ export type GetChatServiceParams = { slug: string; deviceId: string | undefined 
 
 export type VerifyBuyerServiceParams = { slug: string; deviceId: string | undefined; token: string };
 
+export type SendSmsCodeServiceParams = { slug: string; deviceId: string | undefined; ip: string; phone: string };
+
+export type VerifySmsCodeServiceParams = { slug: string; deviceId: string | undefined; code: string };
+
+/** A code waiting in Redis: never the code itself, only its keyed hash. */
+export type SmsCodeRecord = { phone: string; hash: string; attempts: number; expiresAt: number };
+
+export type SmsCodeSentResponse = { phone: string; expiresInSeconds: number };
+
 /** Client-side state of the chat panel. */
 export type VerificationStep = 'idle' | 'waiting' | 'verifying' | 'expired';
 
@@ -74,6 +96,8 @@ export type ChatState = ChatView & {
   carName: string;
   /** Sold or paused: the page shows the car but takes no messages. */
   closed: boolean;
+  /** Whether SMS codes can be sent here (an API key, or development). */
+  smsEnabled: boolean;
   loaded: boolean;
   sending: boolean;
   verificationStep: VerificationStep;
@@ -81,7 +105,7 @@ export type ChatState = ChatView & {
 };
 
 export type ChatStore = ChatState & {
-  open: (car: { slug: string; carName: string; closed: boolean }) => void;
+  open: (car: { slug: string; carName: string; closed: boolean; smsEnabled: boolean }) => void;
   setChat: (chat: ChatView) => void;
   addBuyerMessage: (text: string) => void;
   setSending: (sending: boolean) => void;

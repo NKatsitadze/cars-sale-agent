@@ -18,6 +18,7 @@ export const useChatStore = () => {
       slug: state.slug,
       carName: state.carName,
       closed: state.closed,
+      smsEnabled: state.smsEnabled,
       messages: state.messages,
       verified: state.verified,
       verificationRequested: state.verificationRequested,

@@ -10,11 +10,11 @@ import { AI_DISCLOSURE } from '@/features/chat/constants/buyer-page';
 import { useLoadChat } from '@/features/chat/hooks/use-load-chat';
 import { useChatStore } from '@/features/chat/hooks/useChatStore';
 
-type BuyerChatProps = { slug: string; carName: string; closed: boolean };
+type BuyerChatProps = { slug: string; carName: string; closed: boolean; smsEnabled: boolean };
 
 /** The chat panel: messages, the phone check when an offer needs it, and the message box. */
-export const BuyerChat = ({ slug, carName, closed }: BuyerChatProps) => {
-  useLoadChat({ slug, carName, closed });
+export const BuyerChat = ({ slug, carName, closed, smsEnabled }: BuyerChatProps) => {
+  useLoadChat({ slug, carName, closed, smsEnabled });
   const { verified, verificationRequested } = useChatStore();
 
   return (

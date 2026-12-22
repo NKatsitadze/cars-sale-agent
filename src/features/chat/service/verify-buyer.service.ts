@@ -23,7 +23,10 @@ export async function verifyBuyerService({ slug, deviceId, token }: VerifyBuyerS
   const { data, status } = await consumeBuyerLinkService({ token });
   if ('error' in data) return { data, status };
 
-  const buyer = { name: data.firstName, phone: data.phone, telegramUserId: data.telegramUserId, telegramChatId: data.chatId, verifiedAt: new Date() };
+  const buyer = {
+    name: data.firstName, phone: data.phone, verifiedBy: 'telegram' as const, telegramUserId: data.telegramUserId, telegramChatId: data.chatId,
+    verifiedAt: new Date(),
+  };
   await conversationRepository.setBuyer(conversation._id, buyer);
   return { data: { chat: toChatView({ ...conversation, buyer }) }, status: 200 };
 }
