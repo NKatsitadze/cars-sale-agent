@@ -4,7 +4,15 @@ import { type ContentBlock, type MessageParam, type TextBlockParam, type ToolRes
 
 import { AGENT_RULES } from '@/features/chat/constants/agent-prompt';
 import { AGENT_TOOLS } from '@/features/chat/constants/agent-tools';
-import { AGENT_FALLBACK_REPLY, CHAT_MAX_TOKENS, CHAT_MODEL, CHAT_TIME_ZONE, MAX_AGENT_ROUNDS } from '@/features/chat/constants/chat';
+import {
+  AGENT_FALLBACK_REPLY,
+  CHAT_MAX_TOKENS,
+  CHAT_MODEL,
+  CHAT_TIME_ZONE,
+  MAX_AGENT_ROUNDS,
+  VERIFIED_NOTE,
+  VERIFIED_NOTE_CONTEXT,
+} from '@/features/chat/constants/chat';
 import { conversationRepository } from '@/features/chat/repository/conversation';
 import { runAgentToolService } from '@/features/chat/service/run-agent-tool.service';
 import { type AgentTurnServiceParams } from '@/features/chat/types/chat';
@@ -32,7 +40,8 @@ export async function agentTurnService({ listing, conversation, text, now }: Age
   const done = { data: { replied: true as const }, status: 200 };
   const append = (messages: MessageParam[], fromBuyer = false) => conversationRepository.append(conversation._id, messages, { fromBuyer });
 
-  const buyerTurn: MessageParam = { role: 'user', content: [{ type: 'text', text: sentOn(now) }, { type: 'text', text }] };
+  const notes = text === VERIFIED_NOTE ? [{ type: 'text' as const, text: VERIFIED_NOTE_CONTEXT }] : [];
+  const buyerTurn: MessageParam = { role: 'user', content: [{ type: 'text', text: sentOn(now) }, { type: 'text', text }, ...notes] };
   await append([buyerTurn], true);
 
   const history: MessageParam[] = [...conversation.messages, buyerTurn];

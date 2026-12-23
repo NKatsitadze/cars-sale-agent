@@ -1,4 +1,4 @@
-import { ArrowRight, Boxes, Layers, Shield, type LucideIcon } from 'lucide-react';
+import { ArrowRight, FileCheck, MessageCircle, ShieldCheck, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import { HOME_FEATURES, HOME_STATS } from '@/features/marketing/constants/home';
@@ -9,11 +9,12 @@ import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/shared/components/ui/card';
 
 const FEATURE_ICON_MAP: Record<FeatureCard['icon'], LucideIcon> = {
-  layers: Layers,
-  shield: Shield,
-  boxes: Boxes,
+  facts: FileCheck,
+  price: ShieldCheck,
+  deal: MessageCircle,
 };
 
+/** The landing page for private sellers: what it does, how, and where to start. */
 export const HomePage = () => {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -24,24 +25,24 @@ export const HomePage = () => {
           <div className="animate-rise inline-flex items-center gap-2 rounded-full border border-border bg-muted/50 px-3 py-1">
             <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
             <span className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-              Production-ready starter
+              For private car sellers
             </span>
           </div>
 
           <h1 className="animate-rise animate-rise-1 mt-6 max-w-3xl text-4xl font-bold leading-tight sm:text-6xl">
-            Launch your SaaS on a foundation that&apos;s{' '}
-            <span className="text-primary">already built.</span>
+            Sell your car without{' '}
+            <span className="text-primary">answering the same calls all day.</span>
           </h1>
 
           <p className="animate-rise animate-rise-2 mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Auth, database, state, and UI wired together and tested — so day one
-            starts at feature one, not setup.
+            Put a link or a QR code in your ad instead of your phone number. An AI assistant answers buyers from your facts,
+            negotiates within your limits, and messages you only when there&apos;s a real deal.
           </p>
 
           <div className="animate-rise animate-rise-3 mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button size="lg" asChild className="font-semibold">
-              <Link href="/sign-in">
-                Get started
+              <Link href="/sell">
+                Sell a car
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
@@ -58,11 +59,11 @@ export const HomePage = () => {
         </section>
 
         <section
-          aria-label="What's included"
+          aria-label="How it works"
           className="mx-auto w-full max-w-5xl px-6 pb-24 sm:px-10"
         >
           <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            What&apos;s included
+            How it works
           </p>
 
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -93,6 +94,10 @@ export const HomePage = () => {
             })}
           </div>
         </section>
+        <p className="mx-auto w-full max-w-5xl px-6 pb-16 text-sm text-muted-foreground sm:px-10">
+          Buyers are told they&apos;re talking to an AI, and nobody is asked to pay before seeing the car.{' '}
+          <Link href="/privacy" className="font-medium text-primary underline-offset-4 hover:underline">Privacy and how it works</Link>
+        </p>
       </main>
 
       <Footer />

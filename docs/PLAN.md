@@ -297,3 +297,10 @@ Paid steps follow the usual rule: an estimate first, then Nika's OK for that run
     viewing days, language switch after verification, refusals naming other buyers, computed dates.
   - Open: 2 language slips, 1 refusal naming other buyers, 1 hint after passing on an offer (see `docs/eval/README.md`).
   - Spend: $1.70 of the $2 approved for this milestone.
+- **Milestone 10 (in progress):**
+  - fixed the eval's open issues (the "verified" note is marked as automatic for the model, refusals no longer name
+    other buyers, passed-on offers carry no hint about the minimum); checked on 4 dev conversations ($0.10);
+  - production readiness: Redis over TLS (`REDIS_TLS`, for Upstash), a landing page for sellers, Notes out of the menu;
+  - README, deploy guide (`docs/DEPLOY.md`), 1-minute demo video and screenshot (`docs/demo.mp4`, `docs/screenshot.png`);
+  - **Waiting on Nika:** Atlas, Upstash and Vercel accounts and the steps in `docs/DEPLOY.md`; then the live smoke test,
+    the portfolio entry (needs the live URL), the sender.ge key, and a contact line on the privacy page.

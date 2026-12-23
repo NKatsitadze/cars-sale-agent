@@ -1,31 +1,33 @@
 import { type FeatureCard, type HomeStat } from '@/features/marketing/types/home';
 
+/** The three steps, for private sellers. Claims here must stay true to what the app does. */
 export const HOME_FEATURES: FeatureCard[] = [
   {
-    label: 'Framework',
-    title: 'Next.js 16',
+    label: 'Step 1',
+    title: 'Your facts, nothing else',
     description:
-      'App Router, React Server Components, and streaming built in. Ship fast on architecture that scales.',
-    icon: 'layers',
+      'Paste your ad and add photos: the AI drafts the details, flaws included, and you confirm them. Buyers only get answers from what you confirmed.',
+    icon: 'facts',
   },
   {
-    label: 'Auth & data',
-    title: 'Sessions + MongoDB',
+    label: 'Step 2',
+    title: 'Your price, your rules',
     description:
-      'bcrypt passwords, JWT + Redis sessions with idle and absolute timeouts, MongoDB data layer. Secure by default.',
-    icon: 'shield',
+      'Set an asking price and a secret minimum. Lowballers hear your price; serious buyers who move up earn small steps. ' +
+      'The minimum is never shown to anyone, the AI included.',
+    icon: 'price',
   },
   {
-    label: 'State & UI',
-    title: 'Zustand + shadcn/ui',
+    label: 'Step 3',
+    title: 'Only real deals reach you',
     description:
-      'Vanilla Zustand stores via context for predictable state. shadcn/ui for a polished, accessible interface.',
-    icon: 'boxes',
+      "A deal arrives in Telegram with the buyer's verified phone, the price, the flaws they accepted and a viewing time. You decide: call them, or decline.",
+    icon: 'deal',
   },
 ];
 
 export const HOME_STATS: HomeStat[] = [
-  { value: 'Day 1', label: 'Auth, DB & UI ready' },
-  { value: '100%', label: 'TypeScript strict' },
-  { value: 'Vitest', label: 'Tests wired in' },
+  { value: '24/7', label: 'Answers buyers from your facts' },
+  { value: 'Code', label: 'Decides every price, never the AI' },
+  { value: 'Any language', label: 'Georgian, Russian, English and more' },
 ];

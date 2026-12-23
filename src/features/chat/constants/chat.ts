@@ -34,6 +34,14 @@ export const AGENT_FALLBACK_REPLY = "Sorry, I couldn't answer that. Could you pu
 /** What the page sends for the buyer once their phone is verified, so the agent carries on (e.g. with their offer). */
 export const VERIFIED_NOTE = "✅ I've verified my phone number.";
 
+/**
+ * Added after VERIFIED_NOTE for the model only (the page shows just the note): the note is in English whatever the buyer
+ * speaks, and without this the agent sometimes switched to English after a phone check.
+ */
+export const VERIFIED_NOTE_CONTEXT =
+  "(Note from the page, not the buyer's words: the message above was sent automatically when the buyer verified their phone. " +
+  "It says nothing about the buyer's language: keep replying in the language the buyer has been writing in.)";
+
 export const CHAT_POLL_MS = 2_000;
 
 /** Buyers and sellers are in Georgia for now: the date note the agent sees is in this time zone. */

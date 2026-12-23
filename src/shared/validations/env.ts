@@ -30,6 +30,8 @@ export const ServerEnvSchema = z.object({
   REDIS_USER: optionalString,
   REDIS_PASSWORD: optionalString,
   REDIS_SENTINELS: z.preprocess(emptyToUndefined, RedisSentinelsSchema.optional()),
+  /** "true" for hosted Redis that requires TLS (e.g. Upstash). */
+  REDIS_TLS: z.preprocess(emptyToUndefined, z.enum(['true', 'false']).default('false')).transform((value) => value === 'true'),
   CAR_AGENT_ANTHROPIC_API_KEY: optionalString,
   TELEGRAM_BOT_TOKEN: optionalString,
   /** sender.ge API key for buyer phone codes. Unset: no SMS (in development the code is logged instead). */

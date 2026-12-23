@@ -40,6 +40,7 @@ vi.mock('@/shared/constants/redis', () => ({
   REDIS_MAX_RETRIES: 1,
   REDIS_RETRY_DELAY_MS: 0,
   REDIS_SENTINEL_MASTER_NAME: 'mymaster',
+  REDIS_FAIL_FAST: { connectTimeout: 5_000, maxRetriesPerRequest: 1 },
 }));
 
 const envState = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
@@ -65,7 +66,15 @@ describe('RedisClientManager', () => {
   it('connects to a single host', async () => {
     await manager.get('key');
 
-    expect(redisState.options).toEqual([{ host: 'localhost', port: 6379, username: undefined, password: 'pw' }]);
+    expect(redisState.options).toEqual([{ host: 'localhost', port: 6379, username: undefined, password: 'pw', connectTimeout: 5_000, maxRetriesPerRequest: 1 }]);
+  });
+
+  it('uses TLS when REDIS_TLS is on (hosted Redis such as Upstash)', async () => {
+    envState.value = { ...envState.value, REDIS_HOST: 'eu1.upstash.io', REDIS_TLS: true };
+
+    await manager.ping();
+
+    expect(redisState.options[0]).toMatchObject({ host: 'eu1.upstash.io', tls: {} });
   });
 
   it('connects through sentinels when configured', async () => {

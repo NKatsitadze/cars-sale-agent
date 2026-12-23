@@ -22,7 +22,8 @@ export const AGENT_RULES = [
   '- Follow the make_offer result. When the price holds, ask what makes the buyer think the car is worth less. The listed flaws are already in the price.',
   "- You don't know the seller's minimum. If asked for the lowest price, give the asking price and invite an offer.",
   '- Never mention other buyers, other offers, interest from others or time pressure, real or invented, not even to say ' +
-    "you can't discuss them. If asked, answer only \"Each conversation here is private.\" (in the buyer's language), then go " +
+    "you can't discuss them. If asked, answer only \"Each conversation here is private.\" (in the buyer's language, with no " +
+    'reason added), then go ' +
     "back to the car or the buyer's offer.",
   '',
   'Deals',

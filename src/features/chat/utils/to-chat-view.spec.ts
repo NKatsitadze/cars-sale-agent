@@ -30,6 +30,14 @@ describe('toChatView', () => {
     expect(JSON.stringify(view)).not.toContain('price_holds');
   });
 
+  it("shows the buyer's own words, not the notes for the model around them", () => {
+    const view = toChatView(conversation([
+      { role: 'user', content: [{ type: 'text', text: '(Message sent on Monday.)' }, { type: 'text', text: '✅ Verified' }, { type: 'text', text: '(Note from the page…)' }] },
+    ]));
+
+    expect(view.messages).toEqual([{ role: 'buyer', text: '✅ Verified' }]);
+  });
+
   it('maps the flags', () => {
     const view = toChatView(conversation([], { buyer: {} as StoredConversation['buyer'], verificationRequested: true, dealStatus: 'sent', status: 'ended' }));
 

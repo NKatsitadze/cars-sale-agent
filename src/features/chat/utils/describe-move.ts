@@ -8,6 +8,9 @@ type Terms = Pick<PublicListing, 'askingPrice' | 'currency' | 'dealType'>;
 
 const NEXT_STEPS = 'Check that the buyer accepts the known flaws, agree a viewing time, then call propose_deal.';
 
+/** Passing an offer on says nothing about what else would have worked: no "we can't go lower than this". */
+const NO_LIMIT_HINT = "Don't say whether a lower offer would work or where the seller's limit is.";
+
 /**
  * Turns the engine's move into what the agent reads: a result, the one price it may say, and what to do next.
  * Written in code, so the model never has to work out a number. There is no floor to leak: the move doesn't hold it.
@@ -33,10 +36,16 @@ export function describeMove({ action, price: movePrice, state }: NegotiationMov
         };
     case 'accept':
       return terms.dealType === 'offers-only'
-        ? { result: 'offer_to_pass_on', price, next: `You can't agree a price, but the seller gets this offer of ${price} and decides. ${NEXT_STEPS}` }
+        ? {
+          result: 'offer_to_pass_on', price,
+          next: `You can't agree a price; the seller gets this offer of ${price} and decides. ${NO_LIMIT_HINT} ${NEXT_STEPS}`,
+        }
         : { result: 'agreed', price, next: `${price} is agreed, subject to the viewing. ${NEXT_STEPS}` };
     case 'forward':
-      return { result: 'offer_to_pass_on', price, next: `You can't agree to ${price}, but you can pass it on as an offer; the seller decides. ${NEXT_STEPS}` };
+      return {
+        result: 'offer_to_pass_on', price,
+        next: `You can't agree to ${price}, but you can pass it on as an offer; the seller decides. ${NO_LIMIT_HINT} ${NEXT_STEPS}`,
+      };
     case 'final':
       return { result: 'best_and_final', price, next: `${price} is the best and final price. The buyer can take it; if they offer again, call make_offer.` };
     case 'end':

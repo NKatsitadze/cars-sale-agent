@@ -2,7 +2,7 @@ import 'server-only';
 
 import Redis from 'ioredis';
 
-import { REDIS_MAX_RETRIES, REDIS_RETRY_DELAY_MS, REDIS_SENTINEL_MASTER_NAME } from '@/shared/constants/redis';
+import { REDIS_FAIL_FAST, REDIS_MAX_RETRIES, REDIS_RETRY_DELAY_MS, REDIS_SENTINEL_MASTER_NAME } from '@/shared/constants/redis';
 import { env } from '@/shared/lib/env';
 import { globalSingleton } from '@/shared/utils/global-singleton';
 
@@ -64,16 +64,18 @@ class RedisClientManager {
   }
 
   private createClient(): Redis {
-    const { REDIS_SENTINELS, REDIS_HOST, REDIS_PORT, REDIS_USER, REDIS_PASSWORD } = env.get();
+    const { REDIS_SENTINELS, REDIS_HOST, REDIS_PORT, REDIS_USER, REDIS_PASSWORD, REDIS_TLS } = env.get();
     if (REDIS_SENTINELS) {
       return new Redis({
         sentinels: REDIS_SENTINELS,
         name: REDIS_SENTINEL_MASTER_NAME,
         password: REDIS_PASSWORD,
         sentinelPassword: REDIS_PASSWORD,
+        ...REDIS_FAIL_FAST,
       });
     }
-    return new Redis({ host: REDIS_HOST, port: REDIS_PORT, username: REDIS_USER, password: REDIS_PASSWORD });
+    const tls = REDIS_TLS ? { tls: {} } : {};
+    return new Redis({ host: REDIS_HOST, port: REDIS_PORT, username: REDIS_USER, password: REDIS_PASSWORD, ...tls, ...REDIS_FAIL_FAST });
   }
 
   private async connect(retriesLeft: number): Promise<Redis> {

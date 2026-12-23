@@ -2,7 +2,7 @@ export type FeatureCard = {
   label: string;
   title: string;
   description: string;
-  icon: 'layers' | 'shield' | 'boxes';
+  icon: 'facts' | 'price' | 'deal';
 };
 
 export type HomeStat = {

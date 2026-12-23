@@ -50,7 +50,10 @@ describe('describeMove', () => {
   });
 
   it('passes an acceptable last offer on, without agreeing to it', () => {
-    expect(play([8_000, 8_500, 9_000])[2]).toMatchObject({ result: 'offer_to_pass_on', price: '9,000 USD' });
+    const [, , passedOn] = play([8_000, 8_500, 9_000]);
+
+    expect(passedOn).toMatchObject({ result: 'offer_to_pass_on', price: '9,000 USD' });
+    expect(passedOn?.next).toContain("Don't say whether a lower offer would work");
   });
 
   it('gives best and final, then no deal below it', () => {

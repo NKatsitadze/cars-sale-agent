@@ -6,6 +6,7 @@ vi.mock('@/shared/lib/anthropic', () => ({ anthropic: { get: () => ({ messages: 
 vi.mock('@/features/chat/repository/conversation', () => ({ conversationRepository: { append: vi.fn() } }));
 vi.mock('@/features/chat/service/run-agent-tool.service', () => ({ runAgentToolService: vi.fn() }));
 
+import { VERIFIED_NOTE, VERIFIED_NOTE_CONTEXT } from '@/features/chat/constants/chat';
 import { conversationRepository } from '@/features/chat/repository/conversation';
 import { runAgentToolService } from '@/features/chat/service/run-agent-tool.service';
 import { type StoredConversation } from '@/features/chat/types/chat';
@@ -70,6 +71,13 @@ describe('agentTurnService', () => {
     expect(sent[1]).toContain('price_holds');
     expect(sent[1]).toContain('"signature":"keep"'); // inside the turn, the thinking block goes back with the tool result
     expect(appended()[2]?.messages).toEqual([{ role: 'assistant', content: [text('Ok')] }]);
+  });
+
+  it('adds a note for the model after the automatic "verified" message, so it keeps the buyer\'s language', async () => {
+    await agentTurnService({ listing, conversation, text: VERIFIED_NOTE, now });
+
+    const buyerTurn = appended()[0]?.messages[0] as { content: Array<{ text: string }> };
+    expect(buyerTurn.content.map((block) => block.text)).toEqual([expect.stringContaining('Message sent on'), VERIFIED_NOTE, VERIFIED_NOTE_CONTEXT]);
   });
 
   it('marks a tool error as an error result', async () => {
