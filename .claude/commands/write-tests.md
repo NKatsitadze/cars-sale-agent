@@ -2,7 +2,7 @@ Write unit tests for the file(s) in `$ARGUMENTS`, following this project's exact
 
 If no argument is given, use the files changed on this branch (`git status --short` + `git diff --name-only origin/main...HEAD`) that require a spec but have none.
 
-The reference specs to copy from are in `src/features/notes/` and `src/app/api/notes/`.
+The reference specs to copy from are in `src/features/listings/` and `src/app/api/listings/`.
 
 ---
 

@@ -27,3 +27,25 @@ export const DEAL_STATUS_NOTE = {
   'fell-through': 'The seller marked this deal as not going ahead.',
   closed: 'This car is no longer available.',
 } as const;
+
+/** Starters shown before the first message. Tapping one fills the message box; nothing is sent until the buyer does. */
+export const SUGGESTED_QUESTIONS = [
+  'Is the price negotiable?',
+  'Has it been in any accidents?',
+  'When can I see it?',
+  "I'd like to make an offer",
+] as const;
+
+/** How each deal status looks: good news in green, a closed door in grey. */
+export const DEAL_STATUS_TONE = {
+  sent: 'success',
+  'in-progress': 'success',
+  sold: 'success',
+  declined: 'muted',
+  expired: 'muted',
+  'fell-through': 'muted',
+  closed: 'muted',
+} as const;
+
+export const CHAT_TITLE = 'Ask about this car';
+export const CHAT_OPEN_LABEL = 'Ask a question or make an offer';

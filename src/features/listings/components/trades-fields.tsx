@@ -13,14 +13,17 @@ export const TradesFields = () => {
   const allowed = useWatch({ control, name: 'trades.allowed' });
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <Controller
         control={control}
         name="trades.allowed"
         render={({ field }) => (
-          <Field orientation="horizontal">
+          <Field orientation="horizontal" className="items-center justify-between gap-4">
+            <div className="flex flex-col gap-0.5">
+              <FieldLabel htmlFor="trades-allowed">I&apos;d consider a trade</FieldLabel>
+              <FieldDescription>Absurd and scam trade offers never reach you either way.</FieldDescription>
+            </div>
             <Switch id="trades-allowed" checked={field.value} onCheckedChange={field.onChange} />
-            <FieldLabel htmlFor="trades-allowed">I&apos;d consider a trade</FieldLabel>
           </Field>
         )}
       />

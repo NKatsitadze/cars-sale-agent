@@ -1,106 +1,62 @@
-import { ArrowRight, FileCheck, MessageCircle, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
-import { HOME_FEATURES, HOME_STATS } from '@/features/marketing/constants/home';
-import { type FeatureCard } from '@/features/marketing/types/home';
+import { HomeFaq } from '@/features/marketing/components/home-faq';
+import { HomeHero } from '@/features/marketing/components/home-hero';
+import { HomePoints } from '@/features/marketing/components/home-points';
+import { HomeSteps } from '@/features/marketing/components/home-steps';
+import { BUYER_POINTS, HOME_VALUES } from '@/features/marketing/constants/home';
 import { Footer } from '@/shared/components/layout/footer';
 import { Header } from '@/shared/components/layout/header';
 import { Button } from '@/shared/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/shared/components/ui/card';
+import { SELL_ROUTE } from '@/shared/constants/routes';
+import { cn } from '@/shared/lib/utils';
 
-const FEATURE_ICON_MAP: Record<FeatureCard['icon'], LucideIcon> = {
-  facts: FileCheck,
-  price: ShieldCheck,
-  deal: MessageCircle,
-};
+/** The landing page for private sellers: the promise, how it works, why buyers trust it, and where to start. */
+export const HomePage = () => (
+  <div className="flex min-h-screen flex-col">
+    <Header />
+    <main className="flex-1">
+      <HomeHero />
 
-/** The landing page for private sellers: what it does, how, and where to start. */
-export const HomePage = () => {
-  return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <Header />
+      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20" aria-label="Why sellers use it">
+        <HomePoints points={HOME_VALUES} className="md:grid-cols-3" />
+      </section>
 
-      <main className="flex-1">
-        <section className="mx-auto w-full max-w-5xl px-6 pb-16 pt-20 sm:px-10 sm:pt-28">
-          <div className="animate-rise inline-flex items-center gap-2 rounded-full border border-border bg-muted/50 px-3 py-1">
-            <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
-            <span className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-              For private car sellers
-            </span>
-          </div>
+      <HomeSteps />
 
-          <h1 className="animate-rise animate-rise-1 mt-6 max-w-3xl text-4xl font-bold leading-tight sm:text-6xl">
-            Sell your car without{' '}
-            <span className="text-primary">answering the same calls all day.</span>
-          </h1>
-
-          <p className="animate-rise animate-rise-2 mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Put a link or a QR code in your ad instead of your phone number. An AI assistant answers buyers from your facts,
-            negotiates within your limits, and messages you only when there&apos;s a real deal.
+      <section className="mx-auto grid max-w-6xl items-start gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-5">
+        <div className="lg:col-span-2">
+          <p className="text-sm font-bold tracking-wide text-primary uppercase">Fair to buyers, too</p>
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Buyers know what they’re getting</h2>
+          <p className="mt-4 leading-relaxed text-muted-foreground">
+            Honest answers and clear rules bring calmer, more serious buyers. That’s better for you at the viewing.
           </p>
+        </div>
+        <HomePoints points={BUYER_POINTS} className="sm:grid-cols-2 lg:col-span-3" />
+      </section>
 
-          <div className="animate-rise animate-rise-3 mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button size="lg" asChild className="font-semibold">
-              <Link href="/sell">
-                Sell a car
-                <ArrowRight className="size-4" />
-              </Link>
-            </Button>
-          </div>
+      <div className="border-t border-border">
+        <HomeFaq />
+      </div>
 
-          <dl className="animate-rise animate-rise-4 mt-14 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
-            {HOME_STATS.map(({ value, label }) => (
-              <div key={label} className="bg-background px-5 py-4">
-                <dt className="font-heading text-xl font-bold tracking-tight">{value}</dt>
-                <dd className="mt-0.5 text-sm text-muted-foreground">{label}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section
-          aria-label="How it works"
-          className="mx-auto w-full max-w-5xl px-6 pb-24 sm:px-10"
+      <section className="px-4 pb-16 sm:px-6 sm:pb-20">
+        <div
+          className={cn(
+            'mx-auto flex max-w-6xl flex-col items-center gap-5 rounded-3xl bg-linear-to-br',
+            'from-primary to-accent-foreground px-6 py-12 text-center text-primary-foreground shadow-float sm:py-16',
+          )}
         >
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            How it works
-          </p>
-
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {HOME_FEATURES.map((feature) => {
-              const Icon = FEATURE_ICON_MAP[feature.icon];
-
-              return (
-                <Card
-                  key={feature.title}
-                  className="gap-0 transition-colors duration-300 hover:border-primary/40"
-                >
-                  <CardHeader className="pb-3">
-                    <span className="inline-flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <Icon className="size-5" />
-                    </span>
-                    <p className="mt-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-                      {feature.label}
-                    </p>
-                  </CardHeader>
-                  <CardContent>
-                    <h3 className="text-lg font-bold">{feature.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                      {feature.description}
-                    </p>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        </section>
-        <p className="mx-auto w-full max-w-5xl px-6 pb-16 text-sm text-muted-foreground sm:px-10">
-          Buyers are told they&apos;re talking to an AI, and nobody is asked to pay before seeing the car.{' '}
-          <Link href="/privacy" className="font-medium text-primary underline-offset-4 hover:underline">Privacy and how it works</Link>
-        </p>
-      </main>
-
-      <Footer />
-    </div>
-  );
-};
+          <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Ready to sell without the calls?</h2>
+          <p className="max-w-lg text-primary-foreground/85">Set it up once. The assistant takes it from there, and you decide on every deal.</p>
+          <Button size="lg" asChild className="bg-card text-accent-foreground hover:bg-accent">
+            <Link href={SELL_ROUTE}>
+              Sell your car <ArrowRight className="size-5" />
+            </Link>
+          </Button>
+        </div>
+      </section>
+    </main>
+    <Footer />
+  </div>
+);

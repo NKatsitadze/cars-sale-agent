@@ -28,11 +28,13 @@ export const useChatStore = () => {
       sending: state.sending,
       verificationStep: state.verificationStep,
       verificationLink: state.verificationLink,
+      draft: state.draft,
       open: state.open,
       setChat: state.setChat,
       addBuyerMessage: state.addBuyerMessage,
       setSending: state.setSending,
       setVerification: state.setVerification,
+      setDraft: state.setDraft,
     })),
   );
 };

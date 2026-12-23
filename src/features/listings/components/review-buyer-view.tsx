@@ -1,41 +1,27 @@
 'use client';
 
+import { Eye } from 'lucide-react';
 import { useFormContext, useWatch } from 'react-hook-form';
 
-import { ReviewSection } from '@/features/listings/components/review-section';
+import { CarDetails } from '@/features/chat/components/car-details';
+import { CarHero } from '@/features/chat/components/car-hero';
 import { type CreateListingInputType } from '@/features/listings/validations/listing';
 
-/** Everything buyers (and the agent) will see. */
+/** The buyer page as it will look, built from the same parts, framed so it reads as a preview. */
 export const ReviewBuyerView = () => {
   const { control } = useFormContext<CreateListingInputType>();
-  const [car, askingPrice, currency, flaws, facts, highlights, viewing, meetingArea] = useWatch({
+  const [car, askingPrice, currency, dealType, originalListingUrl, flaws, facts, highlights, viewing, meetingArea, trades] = useWatch({
     control,
-    name: ['car', 'askingPrice', 'currency', 'flaws', 'facts', 'highlights', 'viewing', 'meetingArea'],
+    name: ['car', 'askingPrice', 'currency', 'dealType', 'originalListingUrl', 'flaws', 'facts', 'highlights', 'viewing', 'meetingArea', 'trades'],
   });
-  const details = [car.year, `${(car.mileageKm ?? 0).toLocaleString('en-US')} km`, car.fuel, car.gearbox, car.engine, car.color].filter(Boolean);
 
   return (
-    <div className="flex flex-col gap-5 rounded-lg border border-border p-4">
-      <div>
-        <p className="text-lg font-bold">{car.make} {car.model}</p>
-        <p className="font-mono text-2xl font-semibold">{askingPrice?.toLocaleString('en-US')} {currency}</p>
-        <p className="text-sm text-muted-foreground">{details.join(' · ')}</p>
-      </div>
-      <ReviewSection title="Known flaws">
-        {flaws.length ? flaws.map((flaw) => <p key={`${flaw.description}-${flaw.location}`}>• {flaw.description}: {flaw.location}</p>) : <p>None listed</p>}
-      </ReviewSection>
-      <ReviewSection title="Answers for buyers">
-        {facts.length ? facts.map((fact) => <p key={fact.topic}><span className="font-medium">{fact.topic}:</span> {fact.detail}</p>) : <p>None yet</p>}
-      </ReviewSection>
-      {highlights.length > 0 && (
-        <ReviewSection title="Highlights">
-          {highlights.map((highlight) => <p key={highlight}>• {highlight}</p>)}
-        </ReviewSection>
-      )}
-      <ReviewSection title="Viewings">
-        {viewing.map((slot) => <p key={`${slot.days}-${slot.from}`}>{slot.days.replace('-', ' ')}, {slot.from}–{slot.to}</p>)}
-        <p className="text-muted-foreground">{meetingArea}</p>
-      </ReviewSection>
-    </div>
+    <section className="flex flex-col gap-3 rounded-3xl border-2 border-dashed border-primary/25 bg-muted/60 p-3 sm:p-4" aria-label="What buyers see">
+      <p className="flex items-center gap-2 px-1 text-sm font-bold text-accent-foreground">
+        <Eye className="size-4" aria-hidden="true" /> What buyers see
+      </p>
+      <CarHero car={car} askingPrice={askingPrice} currency={currency} dealType={dealType} originalListingUrl={originalListingUrl} />
+      <CarDetails flaws={flaws} facts={facts} highlights={highlights} viewing={viewing} meetingArea={meetingArea} trades={trades} />
+    </section>
   );
 };

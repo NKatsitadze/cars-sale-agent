@@ -7,7 +7,6 @@ import { MAX_HIGHLIGHTS } from '@/features/listings/constants/listing-options';
 import { type CreateListingInputType } from '@/features/listings/validations/listing';
 import { FormTextField } from '@/shared/components/form/form-text-field';
 import { Button } from '@/shared/components/ui/button';
-import { FieldLegend, FieldSet } from '@/shared/components/ui/field';
 
 /** Selling points the agent may mention (a plain list of sentences). */
 export const HighlightsEditor = () => {
@@ -16,8 +15,7 @@ export const HighlightsEditor = () => {
   const update = (next: string[]) => setValue('highlights', next, { shouldDirty: true });
 
   return (
-    <FieldSet>
-      <FieldLegend>Highlights (optional)</FieldLegend>
+    <div className="flex flex-col gap-3">
       {highlights.map((_text, index) => (
         <div key={index} className="flex items-end gap-2">
           <div className="flex-1">
@@ -34,6 +32,6 @@ export const HighlightsEditor = () => {
           <Plus className="size-4" /> Add a highlight
         </Button>
       )}
-    </FieldSet>
+    </div>
   );
 };

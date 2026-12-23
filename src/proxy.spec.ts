@@ -18,20 +18,20 @@ describe('proxy', () => {
 
   describe('API requests', () => {
     it('lets same-origin writes through', async () => {
-      const response = await proxy(makeRequest('/api/notes', { method: 'POST', headers: { origin: 'http://app.local' } }));
+      const response = await proxy(makeRequest('/api/listings', { method: 'POST', headers: { origin: 'http://app.local' } }));
 
       expect(response.headers.get('x-middleware-next')).toBe('1');
     });
 
     it('rejects cross-origin writes with 403 CSRF_INVALID', async () => {
-      const response = await proxy(makeRequest('/api/notes', { method: 'POST', headers: { origin: 'https://evil.example' } }));
+      const response = await proxy(makeRequest('/api/listings', { method: 'POST', headers: { origin: 'https://evil.example' } }));
 
       expect(response.status).toBe(403);
       await expect(response.json()).resolves.toEqual({ error: 'CSRF_INVALID' });
     });
 
     it('never verifies tokens for API calls (withAuth does that)', async () => {
-      await proxy(makeRequest('/api/notes', { headers: { cookie: 'accessToken=jwt' } }));
+      await proxy(makeRequest('/api/listings', { headers: { cookie: 'accessToken=jwt' } }));
 
       expect(verifyToken).not.toHaveBeenCalled();
     });
@@ -45,10 +45,10 @@ describe('proxy', () => {
     });
 
     it('redirects a protected page to sign-in with a callback when there is no cookie', async () => {
-      const response = await proxy(makeRequest('/notes/abc?tab=1'));
+      const response = await proxy(makeRequest('/dashboard/listings/abc?tab=1'));
 
       expect(response.status).toBe(307);
-      expect(response.headers.get('location')).toBe('http://app.local/sign-in?callbackUrl=%2Fnotes%2Fabc%3Ftab%3D1');
+      expect(response.headers.get('location')).toBe('http://app.local/sign-in?callbackUrl=%2Fdashboard%2Flistings%2Fabc%3Ftab%3D1');
     });
 
     it('redirects when the token is invalid or expired', async () => {

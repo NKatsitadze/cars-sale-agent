@@ -13,9 +13,9 @@ test.describe('Sign in', () => {
   });
 
   test('sends a signed-out visitor from a protected page to sign-in', async ({ page }) => {
-    await page.goto('/notes');
+    await page.goto('/sell');
 
-    await expect(page).toHaveURL(/\/sign-in\?callbackUrl=%2Fnotes/);
+    await expect(page).toHaveURL(/\/sign-in\?callbackUrl=%2Fsell/);
   });
 
   test('keeps a signed-in seller away from sign-in, and signs out', async ({ page }) => {
@@ -24,7 +24,8 @@ test.describe('Sign in', () => {
     await page.goto('/sign-in');
     await expect(page).toHaveURL(/\/dashboard$/);
 
-    await page.getByRole('button', { name: 'Sign out' }).click();
+    await page.getByRole('button', { name: 'Account menu' }).click();
+    await page.getByRole('menuitem', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\/sign-in$/);
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/sign-in/);

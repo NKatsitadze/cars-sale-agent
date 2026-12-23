@@ -9,8 +9,6 @@ import { ChatStoreContext } from '@/features/chat/hooks/useChatStore';
 import { createChatStore } from '@/features/chat/store/chat-store';
 import { SellStoreContext } from '@/features/listings/hooks/useSellStore';
 import { createSellStore } from '@/features/listings/store/sell-store';
-import { NotesStoreContext } from '@/features/notes/hooks/useNotesStore';
-import { createNotesStore } from '@/features/notes/store/notes-store';
 
 export type StoreProviderProps = {
   children: ReactNode;
@@ -20,17 +18,14 @@ export type StoreProviderProps = {
 
 export const StoreProvider = ({ children, initialUser }: StoreProviderProps) => {
   const [authStore] = useState(() => createAuthStore({ user: initialUser }));
-  const [notesStore] = useState(() => createNotesStore());
   const [sellStore] = useState(() => createSellStore());
   const [chatStore] = useState(() => createChatStore());
 
   return (
     <AuthStoreContext.Provider value={authStore}>
-      <NotesStoreContext.Provider value={notesStore}>
-        <SellStoreContext.Provider value={sellStore}>
-          <ChatStoreContext.Provider value={chatStore}>{children}</ChatStoreContext.Provider>
-        </SellStoreContext.Provider>
-      </NotesStoreContext.Provider>
+      <SellStoreContext.Provider value={sellStore}>
+        <ChatStoreContext.Provider value={chatStore}>{children}</ChatStoreContext.Provider>
+      </SellStoreContext.Provider>
     </AuthStoreContext.Provider>
   );
 };

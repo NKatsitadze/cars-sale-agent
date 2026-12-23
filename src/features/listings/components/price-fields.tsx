@@ -1,6 +1,6 @@
 'use client';
 
-import { Lock } from 'lucide-react';
+import { LockKeyhole } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
 
 import { CURRENCY_OPTIONS } from '@/features/listings/constants/sell';
@@ -14,15 +14,19 @@ export const PriceFields = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
-        <FormNumberField control={control} name="askingPrice" label="Asking price" placeholder="10000" />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="sm:col-span-2">
+          <FormNumberField control={control} name="askingPrice" label="Asking price" placeholder="10000" />
+        </div>
         <FormSelectField control={control} name="currency" label="Currency" options={CURRENCY_OPTIONS} />
       </div>
-      <FormNumberField control={control} name="floorPrice" label="Your lowest acceptable price" placeholder="9000" />
-      <p className="flex gap-2 text-sm text-muted-foreground">
-        <Lock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-        Never shown to buyers or to the AI. Only the price rules in our code use it, so it can&apos;t be talked out of the agent.
-      </p>
+      <div className="flex flex-col gap-3 rounded-2xl border border-primary/20 bg-accent p-4">
+        <FormNumberField control={control} name="floorPrice" label="Your lowest acceptable price" placeholder="9000" />
+        <p className="flex gap-2 text-sm text-accent-foreground">
+          <LockKeyhole className="mt-0.5 size-4 shrink-0" aria-hidden />
+          Never shown to buyers or to the AI. Only the price rules in our code use it, so it can&apos;t be talked out of the agent.
+        </p>
+      </div>
     </div>
   );
 };

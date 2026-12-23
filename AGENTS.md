@@ -8,7 +8,7 @@ These conventions mirror `identomat-manage-next`; differences are deliberate imp
 **IT IS CRITICAL TO USE THE EXACT SAME CODEBASE PATTERNS. NEVER CREATE A FILE OR FOLDER THAT IS OUT OF CONTEXT. EVERY FILE HAS ITS OWN DESIGNATED FOLDER — USE IT, NO EXCEPTIONS.**
 
 - **Feature-based architecture.** Domain code lives in `src/features/<feature>/<subfolder>/`; cross-feature code in `src/shared/<subfolder>/` (§4). Before creating a file, find the folder it belongs to.
-- **The reference implementation is `src/features/notes/`** (+ `src/app/api/notes/`, `src/app/(protected)/notes/`). New features copy its shape — see `/new-feature`.
+- **The reference implementation is `src/features/listings/`** (+ `src/app/api/listings/`, `src/app/(protected)/dashboard/`). New features copy its shape — see `/new-feature`. (The template's original `notes` example was removed; code samples below still use its names as illustrations.)
 - Never create `_data/`, `_components/` or any underscore-prefixed folder, and never create one-off helper files or random folders.
 - **DESIGN GATE — before any user-facing UI work** read the **Design Direction** block (§22). `STATUS: unset` → ask the design questions first. `STATUS: locked` → follow it exactly, never ask again.
 - **No inline styles** (`style={{ }}`), ever. Tailwind classes only.
@@ -21,7 +21,7 @@ These conventions mirror `identomat-manage-next`; differences are deliberate imp
 |---|---|
 | Framework | Next.js 16 App Router, React 19, **React Compiler on**, **typed routes on**, `output: 'standalone'` |
 | Language | TypeScript (strict + `noUncheckedIndexedAccess`) |
-| UI | Tailwind CSS 4, shadcn/ui (radix-ui), lucide-react, sonner, next-themes |
+| UI | Tailwind CSS 4, shadcn/ui (radix-ui), lucide-react, sonner — light theme only |
 | Forms / validation | react-hook-form + Zod 4 + shadcn `Field` |
 | State | Zustand 5 — vanilla store + context |
 | Data | MongoDB (native `mongodb` driver), Redis (`ioredis`) |
@@ -38,7 +38,7 @@ npm run test:run       # all unit tests once        npm test → watch mode
 npm run test:cov       # with coverage (cobertura + html in coverage/)
 npm run build          # production build (standalone); npm start runs it
 npm run e2e            # Playwright against BASE_URL (PW_WEB_SERVER=1 to auto-start the built app)
-npx vitest run src/features/notes/service/update-note.service.spec.ts   # one spec
+npx vitest run src/features/listings/service/create-listing.service.spec.ts   # one spec
 ```
 
 Pre-commit (Husky): `npm run typecheck` + `lint-staged` (ESLint on staged files). CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests, build, then Playwright against real Mongo + Redis.
@@ -294,15 +294,17 @@ This repo is a **template**: every project built from it must look different. Th
 ```
 STATUS: locked
 Product:    Consumer app — private car sellers and buyers who scan a QR on their phone; mobile-first, plain words
-Palette:    Clean & trustworthy blue
-            surfaces white / slate-50 #F8FAFC, text navy #0F172A, muted slate-500 #64748B, border slate-200 #E2E8F0
-            accent blue #2563EB (dark mode #3B82F6) for actions, focus and positive signal only
-            tokens: --primary oklch(0.546 0.215 262.9) light / oklch(0.623 0.188 259.8) dark
-Type:       Humanist & friendly — Figtree (headings + body, 400–700), Geist Mono (prices, numbers),
-            Noto Sans Georgian as the fallback for Georgian text
+Palette:    Fresh green, light only (no dark mode, no theme toggle)
+            canvas mint-grey #F7FAF9, white cards with soft shadows (shadow-card / shadow-float), text slate #0F172A,
+            muted slate-500 #64748B, border #E2E8E6
+            actions emerald-700 #047857 (5.5:1 with white text); decorative emerald #10B981 (--brand), tint #ECFDF5 (--accent)
+            amber (--warning) marks known flaws; sky (--info) marks information
+Type:       Humanist & friendly — Figtree (headings + body, 400–800), prices in Figtree with tabular-nums,
+            Geist Mono only for copyable links; Noto Sans Georgian as the fallback for Georgian text
 Feel:       Minimal & calm — short, subtle fade-rise on load (0.25rem, 0.4s), no flashy motion; reduced-motion respected
-Signature:  Trust first: big readable prices in mono, plain-language reassurance lines ("never shown to buyers",
-            "we never ask for payment"), generous spacing, large touch targets for one-handed phone use
+Signature:  Trust first: big readable prices, plain-language reassurance lines ("never shown to buyers",
+            "we never ask for payment"), a car illustration per body type and colour (photos are never stored),
+            rounded cards (SectionCard), generous spacing, large touch targets; phones get sticky bottom bars
 ```
 
 ## 23. Car Sales Agent — project rules

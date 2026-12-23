@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
+import { JUST_PUBLISHED_PARAM } from '@/features/listings/constants/listing-status';
 import { useSellStore } from '@/features/listings/hooks/useSellStore';
 import { type ListingResponse } from '@/features/listings/types/listing';
 import { toListingErrorMessage } from '@/features/listings/utils/to-listing-error-message';
@@ -18,9 +19,9 @@ export const usePublishListing = () => {
     setPublishing(true);
     try {
       const { listing } = await http.post<ListingResponse>('/listings', input);
-      toast.success('Your car is live');
       reset();
-      router.push(`/dashboard/listings/${listing.id}`);
+      // The car's page greets a just-published car with a "live" banner and the ways to share it.
+      router.push(`/dashboard/listings/${listing.id}?${JUST_PUBLISHED_PARAM}=1`);
     } catch (error) {
       const message = toListingErrorMessage(error, "We couldn't publish your car. Please try again.");
       if (message) toast.error(message);

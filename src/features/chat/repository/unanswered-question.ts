@@ -20,6 +20,18 @@ export const unansweredQuestionRepository = {
     return [...new Set(rows.map((row) => row.question))];
   },
 
+  /** Distinct unanswered questions per car, for the seller's list: listing id (hex) → count. */
+  async countByListing(listingIds: ObjectId[]): Promise<Record<string, number>> {
+    const rows = await (await questions())
+      .aggregate<{ _id: ObjectId; count: number }>([
+        { $match: { listingId: { $in: listingIds } } },
+        { $group: { _id: '$listingId', questions: { $addToSet: '$question' } } },
+        { $project: { count: { $size: '$questions' } } },
+      ])
+      .toArray();
+    return Object.fromEntries(rows.map((row) => [row._id.toHexString(), row.count]));
+  },
+
   async deleteForListing(listingId: ObjectId): Promise<void> {
     await (await questions()).deleteMany({ listingId });
   },

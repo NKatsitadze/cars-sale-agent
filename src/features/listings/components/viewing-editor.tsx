@@ -9,7 +9,6 @@ import { type CreateListingInputType } from '@/features/listings/validations/lis
 import { FormSelectField } from '@/shared/components/form/form-select-field';
 import { FormTextField } from '@/shared/components/form/form-text-field';
 import { Button } from '@/shared/components/ui/button';
-import { FieldDescription, FieldLegend, FieldSet } from '@/shared/components/ui/field';
 
 /** When buyers may come to see the car. The agent only offers these times, so the seller doesn't have to reschedule. */
 export const ViewingEditor = () => {
@@ -17,12 +16,10 @@ export const ViewingEditor = () => {
   const { fields, append, remove } = useFieldArray({ control, name: 'viewing' });
 
   return (
-    <FieldSet>
-      <FieldLegend>When can buyers come to see it?</FieldLegend>
-      <FieldDescription>The agent only offers these times.</FieldDescription>
+    <div className="flex flex-col gap-3">
       {fields.map((field, index) => (
-        <div key={field.id} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 sm:grid-cols-[1.2fr_1fr_1fr_auto]">
-          <div className="col-span-3 sm:col-span-1">
+        <div key={field.id} className="relative grid grid-cols-2 gap-3 rounded-xl bg-muted/70 p-3 pr-12 sm:grid-cols-3">
+          <div className="col-span-2 sm:col-span-1">
             <FormSelectField control={control} name={`viewing.${index}.days`} label="Days" options={VIEWING_DAY_OPTIONS} />
           </div>
           <FormTextField control={control} name={`viewing.${index}.from`} label="From" type="time" />
@@ -30,10 +27,11 @@ export const ViewingEditor = () => {
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             aria-label={`Remove time ${index + 1}`}
             disabled={fields.length === 1}
             onClick={() => remove(index)}
+            className="absolute top-2 right-2"
           >
             <X className="size-4" />
           </Button>
@@ -44,6 +42,6 @@ export const ViewingEditor = () => {
           <Plus className="size-4" /> Add another time
         </Button>
       )}
-    </FieldSet>
+    </div>
   );
 };

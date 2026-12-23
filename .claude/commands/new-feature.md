@@ -1,4 +1,4 @@
-Scaffold a new feature named `$ARGUMENTS` end to end, mirroring the reference feature in `src/features/notes/` exactly. If no name was given, ask for one (kebab-case, plural for collections — e.g. `projects`, `api-keys`).
+Scaffold a new feature named `$ARGUMENTS` end to end, mirroring the reference feature in `src/features/listings/` exactly (its API routes are in `src/app/api/listings/`). If no name was given, ask for one (kebab-case, plural for collections — e.g. `projects`, `api-keys`).
 
 ---
 

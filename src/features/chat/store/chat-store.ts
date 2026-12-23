@@ -16,6 +16,7 @@ const DEFAULT_CHAT_STATE: ChatState = {
   sending: false,
   verificationStep: 'idle',
   verificationLink: null,
+  draft: '',
 };
 
 /** The buyer chat panel. Opening another car starts from a clean state. */
@@ -28,4 +29,5 @@ export const createChatStore = (initState: Partial<ChatState> = {}) =>
     addBuyerMessage: (text) => set((state) => ({ messages: [...state.messages, { role: 'buyer', text }] })),
     setSending: (sending) => set({ sending }),
     setVerification: (verificationStep, verificationLink = null) => set({ verificationStep, verificationLink }),
+    setDraft: (draft) => set({ draft }),
   }));

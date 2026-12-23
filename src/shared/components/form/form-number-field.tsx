@@ -34,7 +34,7 @@ export function FormNumberField<TValues extends FieldValues>({ control, name, la
               const digits = event.target.value.replace(/[^\d]/g, '');
               field.onChange(digits === '' ? undefined : Number(digits));
             }}
-            className="font-mono"
+            className="tabular-nums"
             aria-invalid={fieldState.invalid}
           />
           {description && <FieldDescription>{description}</FieldDescription>}

@@ -1,5 +1,7 @@
 'use client';
 
+import { ShieldCheck } from 'lucide-react';
+
 import { SmsVerify } from '@/features/chat/components/sms-verify';
 import { useVerifyPhone } from '@/features/chat/hooks/use-verify-phone';
 import { useChatStore } from '@/features/chat/hooks/useChatStore';
@@ -13,16 +15,22 @@ export const VerifyPhone = () => {
   const { start } = useVerifyPhone();
 
   return (
-    <div className="flex flex-col gap-3 border-t border-border bg-muted/50 p-4">
-      <p className="text-sm">
-        <span className="font-semibold">Verify your phone to make offers.</span> The seller only gets your number if you agree on a deal.
-      </p>
+    <div className="flex flex-col gap-3 border-t border-border bg-accent p-4">
+      <div className="flex items-start gap-3">
+        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+        <p className="text-sm">
+          <span className="font-bold">Verify your phone to make an offer.</span>{' '}
+          <span className="text-muted-foreground">The seller only gets your number if you agree on a deal.</span>
+        </p>
+      </div>
       {verificationStep === 'waiting' && verificationLink && <TelegramLinkPanel url={verificationLink.url} />}
       {verificationStep === 'verifying' && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><Spinner className="size-4" /> Verifying…</p>
+        <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+          <Spinner className="size-4" /> Verifying…
+        </p>
       )}
       {(verificationStep === 'idle' || verificationStep === 'expired') && (
-        <Button type="button" onClick={() => void start()}>
+        <Button type="button" onClick={() => void start()} className="h-11">
           {verificationStep === 'expired' ? 'Try again with Telegram' : 'Verify with Telegram'}
         </Button>
       )}

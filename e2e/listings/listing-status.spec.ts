@@ -22,7 +22,7 @@ async function publishCar(page: Page): Promise<string> {
   await page.getByLabel('Area for viewings').fill('Saburtalo');
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Publish and get my link' }).click();
-  await expect(page).toHaveURL(/\/dashboard\/listings\/[a-f0-9]{24}$/);
+  await expect(page).toHaveURL(/\/dashboard\/listings\/[a-f0-9]{24}\?published=1$/);
   return new URL(await page.getByLabel('Buyer link').inputValue()).pathname;
 }
 

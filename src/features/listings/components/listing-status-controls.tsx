@@ -1,5 +1,6 @@
 'use client';
 
+import { CircleCheckBig, Pause, Play } from 'lucide-react';
 import { useState } from 'react';
 
 import { useSetListingStatus } from '@/features/listings/hooks/use-set-listing-status';
@@ -18,11 +19,17 @@ export const ListingStatusControls = ({ listingId, status }: ListingStatusContro
   return (
     <div className="flex flex-wrap gap-2">
       {status === 'active' ? (
-        <Button type="button" variant="outline" disabled={pending} onClick={() => void setStatus('paused')}>Pause</Button>
+        <Button type="button" variant="outline" disabled={pending} onClick={() => void setStatus('paused')}>
+          <Pause className="size-4" /> Pause
+        </Button>
       ) : (
-        <Button type="button" disabled={pending} onClick={() => void setStatus('active')}>Resume</Button>
+        <Button type="button" disabled={pending} onClick={() => void setStatus('active')}>
+          <Play className="size-4" /> Resume
+        </Button>
       )}
-      <Button type="button" variant="outline" disabled={pending} onClick={() => setConfirmingSold(true)}>Mark as sold</Button>
+      <Button type="button" variant="outline" disabled={pending} onClick={() => setConfirmingSold(true)}>
+        <CircleCheckBig className="size-4" /> Mark as sold
+      </Button>
       <ConfirmDialog
         open={confirmingSold}
         title="Mark as sold?"

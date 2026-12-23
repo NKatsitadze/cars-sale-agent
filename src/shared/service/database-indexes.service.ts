@@ -7,7 +7,6 @@ import { dealRepository } from '@/features/deals/repository/deal';
 import { listingRepository } from '@/features/listings/repository/listing';
 import { listingFloorRepository } from '@/features/listings/repository/listing-floor';
 import { negotiationRepository } from '@/features/negotiation/repository/negotiation';
-import { noteRepository } from '@/features/notes/repository/note';
 import { sendServerErrorToSentry } from '@/shared/lib/sentry';
 
 /**
@@ -20,7 +19,6 @@ export async function ensureDatabaseIndexes(): Promise<void> {
   try {
     await Promise.all([
       userRepository.ensureIndexes(),
-      noteRepository.ensureIndexes(),
       listingRepository.ensureIndexes(),
       listingFloorRepository.ensureIndexes(),
       conversationRepository.ensureIndexes(),

@@ -102,6 +102,8 @@ export type ChatState = ChatView & {
   sending: boolean;
   verificationStep: VerificationStep;
   verificationLink: { token: string; url: string } | null;
+  /** What the buyer is typing; shared so a suggested question can fill the box from outside it. */
+  draft: string;
 };
 
 export type ChatStore = ChatState & {
@@ -110,4 +112,5 @@ export type ChatStore = ChatState & {
   addBuyerMessage: (text: string) => void;
   setSending: (sending: boolean) => void;
   setVerification: (step: VerificationStep, link?: { token: string; url: string } | null) => void;
+  setDraft: (draft: string) => void;
 };

@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/features/auth/repository/user', () => ({ userRepository: { ensureIndexes: vi.fn() } }));
-vi.mock('@/features/notes/repository/note', () => ({ noteRepository: { ensureIndexes: vi.fn() } }));
 vi.mock('@/features/listings/repository/listing', () => ({ listingRepository: { ensureIndexes: vi.fn() } }));
 vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { ensureIndexes: vi.fn() } }));
 vi.mock('@/features/chat/repository/conversation', () => ({ conversationRepository: { ensureIndexes: vi.fn() } }));
@@ -17,7 +16,6 @@ import { dealRepository } from '@/features/deals/repository/deal';
 import { listingRepository } from '@/features/listings/repository/listing';
 import { listingFloorRepository } from '@/features/listings/repository/listing-floor';
 import { negotiationRepository } from '@/features/negotiation/repository/negotiation';
-import { noteRepository } from '@/features/notes/repository/note';
 import { sendServerErrorToSentry } from '@/shared/lib/sentry';
 
 import { ensureDatabaseIndexes } from './database-indexes.service';
@@ -32,7 +30,6 @@ describe('ensureDatabaseIndexes', () => {
     await ensureDatabaseIndexes();
 
     expect(userRepository.ensureIndexes).toHaveBeenCalled();
-    expect(noteRepository.ensureIndexes).toHaveBeenCalled();
     expect(listingRepository.ensureIndexes).toHaveBeenCalled();
     expect(listingFloorRepository.ensureIndexes).toHaveBeenCalled();
     for (const repository of [conversationRepository, negotiationRepository, dealRepository, unansweredQuestionRepository]) {

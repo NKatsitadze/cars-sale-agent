@@ -21,7 +21,7 @@ If `task-description.md` contains a Figma URL, fetch it via the Figma MCP tools 
 Enter plan mode and draft a thorough, detailed implementation plan.
 
 - If the task is large or touches multiple concerns, break the plan into lettered sections — A, B, C, D, E, and so on — each a self-contained chunk of work (e.g. A — types, B — service layer, C — UI, D — wiring, E — tests), so implementation can proceed section by section without missing a step or conflating unrelated changes.
-- Each section should name the exact files to create or modify, following AGENTS.md's feature-based architecture — right folder, right pattern (service/repository/store/hooks/components/validations/types/utils/constants). Use `src/features/notes/` as the reference implementation; for a brand-new feature, follow `/new-feature`.
+- Each section should name the exact files to create or modify, following AGENTS.md's feature-based architecture — right folder, right pattern (service/repository/store/hooks/components/validations/types/utils/constants). Use `src/features/listings/` as the reference implementation; for a brand-new feature, follow `/new-feature`.
 - **While drafting the plan**, if any requirement is ambiguous, or something the plan needs is missing from the description, the design, or the example data (a field, a state, an edge case, exact wording for new user-facing text) — stop and ask directly. Don't guess or assume.
 
 Present the finished plan via `ExitPlanMode` and wait for explicit approval before writing any code.

@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Light only: no element ever gets .dark, so the dark: classes in the shadcn primitives never apply. */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -39,83 +40,76 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-foreground: var(--info-foreground);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) * 1.25);
+  --radius-2xl: calc(var(--radius) * 1.5);
+  --radius-3xl: calc(var(--radius) * 2);
+  --radius-4xl: calc(var(--radius) * 2.5);
 }
 
-/* Clean & trustworthy blue: white / slate surfaces, navy #0F172A text, blue #2563EB accent (actions, focus, positive). */
+/* Soft, layered shadows: cards rest on the mint canvas; floating panels (chat bar, menus) lift a little more. */
+@theme {
+  --shadow-card: 0 1px 2px oklch(0.208 0.040 265.8 / 0.04), 0 4px 16px oklch(0.208 0.040 265.8 / 0.05);
+  --shadow-float: 0 8px 32px oklch(0.208 0.040 265.8 / 0.12), 0 2px 6px oklch(0.208 0.040 265.8 / 0.06);
+}
+
+/*
+ * Fresh green, light only: mint-grey canvas #F7FAF9, white cards, slate #0F172A text.
+ * Actions use emerald-700 #047857 (5.5:1 with white text, AA); the brighter emerald #10B981 is decorative only.
+ * Amber marks known flaws, sky marks information.
+ */
 :root {
-  --background: oklch(1 0 0);
+  color-scheme: light;
+  --background: oklch(0.983 0.003 174.5);
   --foreground: oklch(0.208 0.040 265.8);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.208 0.040 265.8);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.208 0.040 265.8);
-  --primary: oklch(0.546 0.215 262.9);
+  --primary: oklch(0.508 0.105 165.6);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.968 0.007 247.9);
+  --secondary: oklch(0.960 0.006 170.4);
   --secondary-foreground: oklch(0.208 0.040 265.8);
-  --muted: oklch(0.968 0.007 247.9);
+  --muted: oklch(0.967 0.004 179.7);
   --muted-foreground: oklch(0.554 0.041 257.4);
-  --accent: oklch(0.970 0.014 254.6);
-  --accent-foreground: oklch(0.424 0.181 265.6);
+  --accent: oklch(0.979 0.021 166.1);
+  --accent-foreground: oklch(0.432 0.086 166.9);
+  --brand: oklch(0.696 0.149 162.5);
+  --brand-soft: oklch(0.950 0.051 163.1);
+  --warning: oklch(0.769 0.165 70.1);
+  --warning-soft: oklch(0.987 0.021 95.3);
+  --warning-foreground: oklch(0.473 0.125 46.2);
+  --info: oklch(0.685 0.148 237.3);
+  --info-soft: oklch(0.977 0.013 236.6);
+  --info-foreground: oklch(0.500 0.119 242.7);
   --destructive: oklch(0.577 0.215 27.3);
-  --border: oklch(0.929 0.013 255.5);
-  --input: oklch(0.929 0.013 255.5);
-  --ring: oklch(0.546 0.215 262.9);
-  --chart-1: oklch(0.546 0.215 262.9);
-  --chart-2: oklch(0.623 0.188 259.8);
-  --chart-3: oklch(0.714 0.143 254.6);
-  --chart-4: oklch(0.809 0.096 251.8);
-  --chart-5: oklch(0.882 0.057 254.1);
-  --radius: 0.75rem;
-  --sidebar: oklch(0.984 0.003 247.9);
+  --border: oklch(0.926 0.007 174.4);
+  --input: oklch(0.900 0.009 174.4);
+  --ring: oklch(0.596 0.127 163.2);
+  --chart-1: oklch(0.508 0.105 165.6);
+  --chart-2: oklch(0.596 0.127 163.2);
+  --chart-3: oklch(0.696 0.149 162.5);
+  --chart-4: oklch(0.845 0.130 164.9);
+  --chart-5: oklch(0.950 0.051 163.1);
+  --radius: 1rem;
+  --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.208 0.040 265.8);
-  --sidebar-primary: oklch(0.546 0.215 262.9);
+  --sidebar-primary: oklch(0.508 0.105 165.6);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.970 0.014 254.6);
-  --sidebar-accent-foreground: oklch(0.424 0.181 265.6);
-  --sidebar-border: oklch(0.929 0.013 255.5);
-  --sidebar-ring: oklch(0.546 0.215 262.9);
-}
-
-.dark {
-  --background: oklch(0.129 0.041 264.7);
-  --foreground: oklch(0.984 0.003 247.9);
-  --card: oklch(0.208 0.040 265.8);
-  --card-foreground: oklch(0.984 0.003 247.9);
-  --popover: oklch(0.208 0.040 265.8);
-  --popover-foreground: oklch(0.984 0.003 247.9);
-  --primary: oklch(0.623 0.188 259.8);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.279 0.037 260.0);
-  --secondary-foreground: oklch(0.984 0.003 247.9);
-  --muted: oklch(0.279 0.037 260.0);
-  --muted-foreground: oklch(0.711 0.035 256.8);
-  --accent: oklch(0.282 0.087 267.9);
-  --accent-foreground: oklch(0.882 0.057 254.1);
-  --destructive: oklch(0.711 0.166 22.2);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.623 0.188 259.8);
-  --chart-1: oklch(0.623 0.188 259.8);
-  --chart-2: oklch(0.546 0.215 262.9);
-  --chart-3: oklch(0.488 0.217 264.4);
-  --chart-4: oklch(0.424 0.181 265.6);
-  --chart-5: oklch(0.282 0.087 267.9);
-  --sidebar: oklch(0.208 0.040 265.8);
-  --sidebar-foreground: oklch(0.984 0.003 247.9);
-  --sidebar-primary: oklch(0.623 0.188 259.8);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.279 0.037 260.0);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.9);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.623 0.188 259.8);
+  --sidebar-accent: oklch(0.979 0.021 166.1);
+  --sidebar-accent-foreground: oklch(0.432 0.086 166.9);
+  --sidebar-border: oklch(0.926 0.007 174.4);
+  --sidebar-ring: oklch(0.596 0.127 163.2);
 }
 
 /* The printable car sign fills one A4 page. */
@@ -138,6 +132,10 @@
   h2,
   h3 {
     @apply font-heading tracking-tight;
+  }
+  /* Safari still draws its own triangle on <summary>; the FAQ draws a chevron instead. */
+  summary::-webkit-details-marker {
+    display: none;
   }
 }
 
@@ -169,7 +167,39 @@
   }
 }
 
+/* Keeps fixed bottom bars clear of the phone's home indicator. */
+@utility pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* The agent's "typing" dots: three dots rising in turn. */
+@layer components {
+  @keyframes typing {
+    0%, 60%, 100% {
+      opacity: 0.35;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-0.2rem);
+    }
+  }
+  .typing-dots > span {
+    animation: typing 1.2s ease-in-out infinite;
+  }
+  .typing-dots > span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .typing-dots > span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .typing-dots > span {
+    animation: none;
+  }
+
   .animate-rise,
   .animate-rise-1,
   .animate-rise-2,

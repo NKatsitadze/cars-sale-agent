@@ -21,6 +21,28 @@ test.describe('Buyer page', () => {
     expect(html).not.toContain('eager');
   });
 
+  test('a suggested question fills the message box without sending it', async ({ page }) => {
+    await page.goto(`/s/${await seedListing()}`);
+    await page.getByRole('button', { name: 'When can I see it?' }).click();
+
+    await expect(page.getByLabel('Your message')).toHaveValue('When can I see it?');
+    await expect(page.getByRole('button', { name: 'When can I see it?' })).toBeVisible();
+  });
+
+  test('on a phone, the car comes first and a bar opens the chat full screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/s/${await seedListing()}`);
+    await expect(page.getByLabel('Your message')).toBeHidden();
+
+    await page.getByRole('button', { name: 'Ask or make an offer' }).click();
+    const chat = page.getByRole('dialog');
+    await expect(chat.getByRole('region', { name: 'Chat about this car' }).getByText(/not the seller/)).toBeVisible();
+    await expect(chat.getByLabel('Your message')).toBeEnabled();
+
+    await chat.getByRole('button', { name: 'Back to the car' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
   test('a sold car shows the car but takes no messages', async ({ page }) => {
     const slug = await seedListing({ status: 'sold' });
     await page.goto(`/s/${slug}`);

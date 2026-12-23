@@ -19,23 +19,23 @@ export const SmsVerify = () => {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-2">
-      <p className="text-sm text-muted-foreground">
+      <p className="text-xs font-medium text-muted-foreground">
         {step === 'phone' ? 'Or get a code by SMS (Georgian numbers):' : `We sent a 6-digit code to ${sentTo}.`}
       </p>
       <div className="flex gap-2">
         {step === 'phone' ? (
           <Input value={value} onChange={(event) => setValue(event.target.value)} type="tel" inputMode="tel" autoComplete="tel-national"
-            placeholder="555 12 34 56" aria-label="Your mobile number" className="h-10" />
+            placeholder="555 12 34 56" aria-label="Your mobile number" />
         ) : (
           <Input value={value} onChange={(event) => setValue(event.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric"
-            autoComplete="one-time-code" placeholder="123456" aria-label="SMS code" className="h-10 font-mono tracking-widest" />
+            autoComplete="one-time-code" placeholder="123456" aria-label="SMS code" className="tracking-widest tabular-nums" />
         )}
-        <Button type="submit" variant="outline" className="h-10 shrink-0" disabled={pending || (step === 'code' ? value.length !== 6 : !value.trim())}>
+        <Button type="submit" variant="outline" className="h-11 shrink-0" disabled={pending || (step === 'code' ? value.length !== 6 : !value.trim())}>
           {step === 'phone' ? 'Send code' : 'Verify'}
         </Button>
       </div>
       {step === 'code' && (
-        <button type="button" className="self-start text-xs text-primary underline-offset-4 hover:underline" onClick={changeNumber}>
+        <button type="button" className="self-start text-xs font-medium text-primary underline-offset-4 hover:underline" onClick={changeNumber}>
           Use another number or send a new code
         </button>
       )}

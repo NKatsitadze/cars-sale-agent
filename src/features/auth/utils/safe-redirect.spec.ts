@@ -4,8 +4,8 @@ import { getSafeRedirect } from './safe-redirect';
 
 describe('getSafeRedirect', () => {
   it.each([
-    ['/notes', '/notes'],
-    ['/notes?page=2', '/notes?page=2'],
+    ['/dashboard', '/dashboard'],
+    ['/sell?step=2', '/sell?step=2'],
     [null, '/dashboard'],
     [undefined, '/dashboard'],
     ['', '/dashboard'],

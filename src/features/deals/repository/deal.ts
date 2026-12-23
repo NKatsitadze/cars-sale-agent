@@ -51,6 +51,17 @@ export const dealRepository = {
     return (await deals()).find({ listingId, status: { $in: OPEN_DEAL_STATUSES } }).toArray();
   },
 
+  /** Open deals per car, for the seller's list: listing id (hex) → count. Cars with none are left out. */
+  async countOpenByListing(listingIds: ObjectId[]): Promise<Record<string, number>> {
+    const rows = await (await deals())
+      .aggregate<{ _id: ObjectId; count: number }>([
+        { $match: { listingId: { $in: listingIds }, status: { $in: OPEN_DEAL_STATUSES } } },
+        { $group: { _id: '$listingId', count: { $sum: 1 } } },
+      ])
+      .toArray();
+    return Object.fromEntries(rows.map((row) => [row._id.toHexString(), row.count]));
+  },
+
   async listForListing(listingId: ObjectId): Promise<StoredDeal[]> {
     return (await deals()).find({ listingId }).sort({ createdAt: -1 }).limit(50).toArray();
   },

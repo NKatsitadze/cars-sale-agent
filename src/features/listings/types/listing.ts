@@ -54,6 +54,13 @@ export type ListListingsServiceParams = { sellerId: string };
 
 export type ListingsListResponse = { listings: Listing[] };
 
+/** What's waiting on one car: open deals and questions its listing didn't answer. */
+export type ListingActivity = { openDeals: number; unanswered: number };
+
+export type ListingActivityServiceParams = { listingIds: string[] };
+
+export type ListingActivityResponse = { activity: Record<string, ListingActivity> };
+
 export type ChangeListingStatusServiceParams = { listing: StoredListing; status: ListingStatus; exceptDealId?: ObjectId };
 
 export type SetListingStatusServiceParams = SellerListingServiceParams & { status: ListingStatus };

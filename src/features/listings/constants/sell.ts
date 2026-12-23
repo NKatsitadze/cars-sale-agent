@@ -26,6 +26,18 @@ export const EMPTY_LISTING: Partial<CreateListingInputType> = {
   originalListingUrl: '',
 };
 
+/** Body types for the seller's form. Stored as the car's free-text body type; it also picks the car's picture. */
+export const BODY_TYPE_OPTIONS = [
+  { value: 'Sedan', label: 'Sedan' },
+  { value: 'Hatchback', label: 'Hatchback' },
+  { value: 'SUV', label: 'SUV' },
+  { value: 'Wagon', label: 'Wagon' },
+  { value: 'Minivan', label: 'Minivan' },
+  { value: 'Pickup', label: 'Pickup' },
+  { value: 'Coupe', label: 'Coupe' },
+  { value: 'Other', label: 'Other' },
+] as const;
+
 export const FUEL_OPTIONS = [
   { value: 'petrol', label: 'Petrol' },
   { value: 'diesel', label: 'Diesel' },

@@ -7,7 +7,6 @@ import { Toaster } from '@/shared/components/ui/sonner';
 import { APP_DESCRIPTION, APP_NAME } from '@/shared/constants/app';
 import { env } from '@/shared/lib/env';
 import { StoreProvider } from '@/shared/providers/store-provider';
-import { ThemeProvider } from '@/shared/providers/theme-provider';
 
 import type { Metadata } from 'next';
 
@@ -16,7 +15,7 @@ import './globals.css';
 const figtree = Figtree({
   variable: '--font-figtree',
   subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700', '800'],
 });
 
 /** Georgian text (buyers may chat in Georgian) falls back to this face. */
@@ -49,13 +48,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        <ThemeProvider>
-          <StoreProvider initialUser={session?.user ?? null}>
-            <SentryUserSync />
-            {children}
-            <Toaster position="top-center" richColors />
-          </StoreProvider>
-        </ThemeProvider>
+        <StoreProvider initialUser={session?.user ?? null}>
+          <SentryUserSync />
+          {children}
+          <Toaster position="top-center" richColors />
+        </StoreProvider>
       </body>
     </html>
   );
