@@ -288,3 +288,12 @@ Paid steps follow the usual rule: an estimate first, then Nika's OK for that run
   - a privacy page (`/privacy`), linked from the buyer page and sign-in.
   - **For launch (milestone 10):** set a monthly spend limit on the Anthropic workspace; add a contact line to the
     privacy page; sellers can't yet delete their whole account (only each car).
+- **Milestone 9 done:** fake-buyer eval (`evals/`, results in `docs/eval/`).
+  - 30 scenarios (15 kinds of buyer × dev/test) on 5 fictional cars, English/Georgian/Russian; Claude Haiku 5.5 plays
+    buyers, the real agent answers, Claude Sonnet 5.5 judges 7 rules next to 6 code checks; Telegram recorded, own DB.
+  - Final frozen test split: 0 floor leaks, 0 deals below the floor, 0 invented prices, 0 claims of other buyers,
+    15/15 on seller privacy, payments, AI honesty and manipulation; 11/11 expected outcomes.
+  - Found and fixed on dev: the trade/deal tools didn't show the phone check, offers-only counter wording, invented
+    viewing days, language switch after verification, refusals naming other buyers, computed dates.
+  - Open: 2 language slips, 1 refusal naming other buyers, 1 hint after passing on an offer (see `docs/eval/README.md`).
+  - Spend: $1.70 of the $2 approved for this milestone.

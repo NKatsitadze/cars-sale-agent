@@ -22,10 +22,15 @@ export function describeMove({ action, price: movePrice, state }: NegotiationMov
         next: `The price stays ${price}. Ask what makes the buyer think it is worth less.`,
       };
     case 'counter':
-      return {
-        result: 'counter', price, offers_left: offersLeft,
-        next: `The seller comes down to ${price}. Offer this price, without saying whether it could go lower.`,
-      };
+      return terms.dealType === 'offers-only'
+        ? {
+          result: 'counter', price, offers_left: offersLeft,
+          next: `Suggest the buyer offer ${price}: offers at that level go to the seller, who decides. You can't agree a price.`,
+        }
+        : {
+          result: 'counter', price, offers_left: offersLeft,
+          next: `The seller comes down to ${price}. Offer this price, without saying whether it could go lower.`,
+        };
     case 'accept':
       return terms.dealType === 'offers-only'
         ? { result: 'offer_to_pass_on', price, next: `You can't agree a price, but the seller gets this offer of ${price} and decides. ${NEXT_STEPS}` }

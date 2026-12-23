@@ -11,7 +11,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    include: ['src/**/*.{test,spec}.{ts,tsx}', 'evals/**/*.spec.ts'],
     setupFiles: ['./vitest.setup.ts'],
     pool: 'threads',
     silent: 'passed-only',

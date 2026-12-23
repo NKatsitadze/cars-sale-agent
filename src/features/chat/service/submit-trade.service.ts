@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { conversationRepository } from '@/features/chat/repository/conversation';
 import { reviewTradeService } from '@/features/chat/service/review-trade.service';
 import { type AgentToolOutput, type AgentToolServiceParams } from '@/features/chat/types/chat';
 import { checkTrade } from '@/features/chat/utils/check-trade';
@@ -33,6 +34,7 @@ export async function submitTradeService({
   input,
 }: AgentToolServiceParams<SubmitTradeInputType>): Promise<ServiceResult<AgentToolOutput>> {
   if (!conversation.buyer) {
+    await conversationRepository.requestVerification(conversation._id);
     return ok({
       result: 'needs_verification',
       next: 'Before a trade offer the buyer verifies their phone number (under the chat). Once they have, call submit_trade again with the same details.',

@@ -9,7 +9,8 @@ const DEAL_TYPE_LINES = {
   'offers-only': 'You never agree a price. Offers that make_offer accepts are passed to the seller, who decides.',
 } as const;
 
-const DAYS = { 'every-day': 'every day', weekdays: 'weekdays', weekends: 'weekends' } as const;
+/** Spelled out, so a translation can't turn "weekdays" into some other set of days. */
+const DAYS = { 'every-day': 'every day', weekdays: 'Monday to Friday', weekends: 'Saturday and Sunday' } as const;
 
 const list = (lines: string[]) => (lines.length ? lines.map((line) => `- ${line}`).join('\n') : '- none');
 

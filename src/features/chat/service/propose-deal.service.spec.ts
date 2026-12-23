@@ -1,10 +1,12 @@
 import { ObjectId } from 'mongodb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/features/chat/repository/conversation', () => ({ conversationRepository: { requestVerification: vi.fn() } }));
 vi.mock('@/features/deals/repository/deal', () => ({ dealRepository: { findById: vi.fn() } }));
 vi.mock('@/features/deals/service/send-deal.service', () => ({ sendDealService: vi.fn() }));
 vi.mock('@/features/negotiation/repository/negotiation', () => ({ negotiationRepository: { find: vi.fn() } }));
 
+import { conversationRepository } from '@/features/chat/repository/conversation';
 import { type StoredConversation } from '@/features/chat/types/chat';
 import { dealRepository } from '@/features/deals/repository/deal';
 import { sendDealService } from '@/features/deals/service/send-deal.service';
@@ -41,6 +43,7 @@ describe('proposeDealService', () => {
 
   it('sends nothing for an unverified buyer or before a price is agreed', async () => {
     expect((await propose({ ...conversation, buyer: null })).data).toMatchObject({ result: 'needs_verification' });
+    expect(conversationRepository.requestVerification).toHaveBeenCalledWith(conversation._id);
     vi.mocked(negotiationRepository.find).mockResolvedValue({ ...negotiation, outcome: null });
     expect((await propose()).data).toMatchObject({ result: 'not_agreed' });
     expect(sendDealService).not.toHaveBeenCalled();

@@ -52,3 +52,6 @@ next-env.d.ts
 
 # Claude Code — shared commands/skills are committed, personal settings are not
 .claude/settings.local.json
+
+# Eval runs (transcripts and costs); summaries worth keeping are copied into docs
+/evals/results/

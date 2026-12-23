@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { conversationRepository } from '@/features/chat/repository/conversation';
 import { type AgentToolOutput, type AgentToolServiceParams } from '@/features/chat/types/chat';
 import { dealStatusOutput } from '@/features/chat/utils/deal-status-output';
 import { type ProposeDealInputType } from '@/features/chat/validations/agent-tools';
@@ -27,7 +28,11 @@ export async function proposeDealService({
   input,
 }: AgentToolServiceParams<ProposeDealInputType>): Promise<ServiceResult<AgentToolOutput>> {
   const { buyer } = conversation;
-  if (!buyer) return ok({ result: 'needs_verification', next: 'The buyer must verify their phone number first, with the button under the chat.' });
+  if (!buyer) {
+    // Shows the phone check under the chat, as make_offer does.
+    await conversationRepository.requestVerification(conversation._id);
+    return ok({ result: 'needs_verification', next: 'The buyer must verify their phone number first, with the button under the chat.' });
+  }
 
   const negotiation = await negotiationRepository.find(listing._id, buyer.phone);
   if (negotiation?.dealId) {

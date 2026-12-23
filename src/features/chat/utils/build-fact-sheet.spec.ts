@@ -29,7 +29,7 @@ describe('buildFactSheet', () => {
     expect(sheet).toContain('Mileage: 180,000 km · Fuel: hybrid · Gearbox: automatic · Engine: 1.8 · Color: white');
     expect(sheet).toContain('- Scratch about 10 cm (rear bumper, left)');
     expect(sheet).toContain('- Service history: Dealer serviced until 2022');
-    expect(sheet).toContain('Viewing times: weekends 11:00-18:00');
+    expect(sheet).toContain('Viewing times: Saturday and Sunday 11:00-18:00');
     expect(sheet).toContain("Trades: the seller doesn't take trades.");
     expect(sheet).toContain('Last updated by the seller: 2026-12-20');
     expect(sheet.startsWith('<listing>')).toBe(true);

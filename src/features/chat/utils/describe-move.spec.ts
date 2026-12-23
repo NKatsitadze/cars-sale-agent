@@ -42,6 +42,13 @@ describe('describeMove', () => {
     expect(passedOn?.next).toContain("You can't agree a price");
   });
 
+  it('on an offers-only car, a counter is a price to suggest, never one the seller agrees to', () => {
+    const [counter] = play([9_500], { ...TERMS, dealType: 'offers-only' });
+
+    expect(counter).toMatchObject({ result: 'counter', price: '9,800 USD' });
+    expect(counter?.next).toContain("You can't agree a price");
+  });
+
   it('passes an acceptable last offer on, without agreeing to it', () => {
     expect(play([8_000, 8_500, 9_000])[2]).toMatchObject({ result: 'offer_to_pass_on', price: '9,000 USD' });
   });
