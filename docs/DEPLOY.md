@@ -57,6 +57,9 @@ From the project folder on your computer (it uses the token and secret in your l
 npm run telegram:set-webhook https://<project-name>.vercel.app
 ```
 
+It prints the URL Telegram now uses and any delivery error. Check that the URL is your app's domain, spelled exactly:
+a one-letter typo is accepted by Telegram, but every update then gets a 404 and the bot stays silent.
+
 From now on Telegram delivers the bot's updates to the deployed app, so `npm run telegram:poll` (local development)
 stops receiving them. To develop locally with the bot again, remove the webhook:
 `curl "https://api.telegram.org/bot<token>/deleteWebhook"`, and set it again before going back to production.

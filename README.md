@@ -5,7 +5,7 @@ chat with an agent that answers from the seller's confirmed facts, negotiates wi
 filters out lowballers and scams. The seller hears from it only when there is a real deal, in Telegram, with the
 buyer's verified phone number.
 
-**Live demo:** _coming with deployment_ · **Demo video (1 min):** [docs/demo.mp4](docs/demo.mp4)
+**Live demo:** [cars-sale-agent.vercel.app](https://cars-sale-agent.vercel.app) · **Demo video (1 min):** [docs/demo.mp4](docs/demo.mp4)
 
 ![A buyer negotiating with the agent: it holds 10,000 against 8,500, counters 9,500 with 9,800, and sends the agreed deal to the seller](docs/screenshot.png)
 
