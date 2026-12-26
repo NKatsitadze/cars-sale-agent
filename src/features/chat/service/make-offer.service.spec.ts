@@ -19,7 +19,7 @@ import { makeOfferService } from './make-offer.service';
 
 const listing = { _id: new ObjectId(), askingPrice: 10_000, currency: 'USD', style: 'normal', dealType: 'inspection' } as StoredListing;
 const buyer = { name: 'Levan', phone: '+995555000000', telegramUserId: 1, telegramChatId: 2, verifiedAt: new Date() };
-const verified = { _id: new ObjectId(), buyer } as StoredConversation;
+const verified = { _id: new ObjectId(), buyer, messages: [] as StoredConversation['messages'] } as StoredConversation;
 const negotiation = (extra: Partial<StoredNegotiation> = {}) =>
   ({ _id: new ObjectId(), state: startNegotiation(10_000), outcome: null, dealId: null, ...extra }) as StoredNegotiation;
 const offer = (amount: number, conversation = verified, car = listing, currency: MakeOfferInputType['currency'] = 'not-said') =>
@@ -33,7 +33,7 @@ describe('makeOfferService', () => {
   });
 
   it('asks an unverified buyer to verify first, and counts nothing', async () => {
-    const { data } = await offer(9_000, { _id: verified._id, buyer: null } as StoredConversation);
+    const { data } = await offer(9_000, { ...verified, buyer: null });
 
     expect(data).toMatchObject({ result: 'needs_verification' });
     expect(conversationRepository.requestVerification).toHaveBeenCalledWith(verified._id);
@@ -89,6 +89,11 @@ describe('makeOfferService', () => {
     }
     expect(negotiationRepository.findOrStart).not.toHaveBeenCalled();
     expect(conversationRepository.requestVerification).not.toHaveBeenCalled();
+  });
+
+  it("refuses lari in the buyer's words even when the model leaves the currency out", async () => {
+    expect((await offer(9_500, { ...verified, messages: [{ role: 'user', content: 'I pay 9500 lari' }] })).data).toMatchObject({ result: 'wrong_currency' });
+    expect(negotiationRepository.findOrStart).not.toHaveBeenCalled();
   });
 
   it("counts an offer in the listing's own currency", async () => {

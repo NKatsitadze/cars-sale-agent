@@ -88,9 +88,9 @@ Cron (GitHub Actions, hourly) ──> /api/cron/tick: 48h expiry, 2-week check-i
     - a deal when the buyer meets the agent's current price (or comes within 1% of the asking price of it, at or above
       the floor);
     - at most 3 offers. On the last one, an offer at or above the floor but below the agent's price is **passed to the
-      seller as an offer** (the agent doesn't agree); otherwise the price is best and final;
+      seller as an offer** (the agent doesn't agree); otherwise the price stays and one more offer is heard;
     - an offer far above the asking price is an overpayment-scam pattern and never reaches the seller.
-  - Known, accepted leak: on the last offer, "passed to the seller" vs "best and final" tells that buyer whether their
+  - Known, accepted leak: on the last offer, "passed to the seller" vs "the price stays" tells that buyer whether their
     offer reached the minimum. One yes/no per buyer, and one phone number gets one negotiation.
   - The same inputs always give the same output, so starting over gains nothing.
 - **`listing/`** (repository + service + validations):

@@ -47,7 +47,11 @@ export function describeMove({ action, price: movePrice, state }: NegotiationMov
         next: `You can't agree to ${price}, but you can pass it on as an offer; the seller decides. ${NO_LIMIT_HINT} ${NEXT_STEPS}`,
       };
     case 'final':
-      return { result: 'best_and_final', price, next: `${price} is the best and final price. The buyer can take it; if they offer again, call make_offer.` };
+      return {
+        // Not "best and final": an acceptable next offer still goes to the seller, so those words would turn out untrue.
+        result: 'price_stays', price,
+        next: `The price stays ${price}; you can't agree to less. The buyer can take it. If they name another amount, call make_offer: it is their last offer.`,
+      };
     case 'end':
       return { result: 'no_deal', price, next: 'There is no deal at that price and the negotiation is closed. Thank the buyer politely.' };
     case 'suspicious': {

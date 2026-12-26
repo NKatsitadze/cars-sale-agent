@@ -63,7 +63,7 @@ export type ChatResponse = { chat: ChatView };
 /** What one tool call does, as the agent reads it. Prices in it are the only seller prices the agent may say. */
 export type AgentToolOutput = Record<string, string | number | boolean>;
 
-/** Everything a tool may use: the car (with its seller id, for the deal) and this chat. Never the floor. */
+/** Everything a tool may use: the car (with its seller id, for the deal) and this chat up to the buyer's latest message. Never the floor. */
 export type AgentToolContext = { listing: StoredListing; conversation: StoredConversation };
 
 export type AgentToolServiceParams<Input> = AgentToolContext & { input: Input };

@@ -79,7 +79,7 @@ export async function agentTurnService({ listing, conversation, text, now, updat
     for (const toolUse of toolUses) {
       const { data } = update?.flawsChanged && FLAW_ACCEPTING_TOOLS.includes(toolUse.name)
         ? { data: { result: 'flaws_changed', next: `Nothing was sent. ${FLAWS_CHANGE_NOTE}` } }
-        : await runAgentToolService({ listing, conversation, name: toolUse.name, input: toolUse.input });
+        : await runAgentToolService({ listing, conversation: { ...conversation, messages: history }, name: toolUse.name, input: toolUse.input });
       results.push({ type: 'tool_result', tool_use_id: toolUse.id, content: JSON.stringify(data), is_error: 'error' in data });
     }
     const toolTurn: MessageParam = { role: 'user', content: results };

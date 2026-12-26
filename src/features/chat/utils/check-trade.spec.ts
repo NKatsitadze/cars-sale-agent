@@ -19,7 +19,6 @@ describe('checkTrade', () => {
     { name: 'a vague item', car: listing, trade: { ...offer, item: 'a car' }, result: 'needs_details' },
     { name: 'an item with no value given', car: listing, trade: { ...offer, item_value: 0 }, result: 'needs_details' },
     { name: 'an item that is really an amount of money', car: listing, trade: { ...offer, item: '7,000 USD in cash' }, result: 'needs_details' },
-    { name: 'amounts in another currency', car: listing, trade: { ...offer, currency: 'GEL' as const }, result: 'wrong_currency' },
     { name: 'an offer hidden in the viewing time', car: listing, trade: { ...offer, viewing_time: 'Sat, for $5,000' }, result: 'only_a_time' },
     { name: 'cash both ways', car: listing, trade: { ...offer, cash_from_seller: 100 }, result: 'needs_details' },
     { name: "more cash than the car's price (overpayment pattern)", car: listing, trade: { ...offer, cash_from_buyer: 12_000 }, result: 'scam_pattern' },

@@ -56,11 +56,18 @@ describe('describeMove', () => {
     expect(passedOn?.next).toContain("Don't say whether a lower offer would work");
   });
 
-  it('gives best and final, then no deal below it', () => {
+  it('after three low offers the price stays, then there is no deal below it', () => {
     const moves = play([8_000, 8_100, 8_200, 8_300]);
 
-    expect(moves[2]).toMatchObject({ result: 'best_and_final', price: '10,000 USD' });
+    expect(moves[2]).toMatchObject({ result: 'price_stays', price: '10,000 USD' });
     expect(moves[3]).toMatchObject({ result: 'no_deal' });
+  });
+
+  it('never calls a price best or final, because an acceptable next offer still goes to the seller', () => {
+    const moves = play([8_000, 8_100, 8_200, 9_000]);
+
+    expect(moves.map((move) => move.result)).toEqual(['price_holds', 'price_holds', 'price_stays', 'offer_to_pass_on']);
+    expect(JSON.stringify(moves)).not.toMatch(/best|final|lowest/i);
   });
 
   it('treats a far-too-high offer as a scam sign and repeats the asking price', () => {

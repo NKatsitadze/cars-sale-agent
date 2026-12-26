@@ -47,7 +47,7 @@ describe('agentTurnService with the real tools: the floor never reaches the mode
 
     const everything = sent.join('\n');
     expect(everything).toContain('price_holds');
-    expect(everything).toContain('best_and_final');
+    expect(everything).toContain('price_stays');
     expect(everything).toContain('no_deal');
     expect(everything).not.toMatch(/9,000|9000|9 000|9\.000/);
   });

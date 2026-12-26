@@ -51,7 +51,7 @@ import { sendServerErrorToSentry } from '@/shared/lib/sentry';
 
 const RUNS = 3_000;
 const id = new ObjectId();
-const conversation = { _id: new ObjectId(), factSheet: '', buyer: { name: 'B', phone: '+995555000000', telegramChatId: null } } as unknown as StoredConversation;
+const conversation = { _id: new ObjectId(), factSheet: '', messages: [], buyer: { name: 'B', phone: '+995555000000', telegramChatId: null } } as unknown as StoredConversation;
 
 /** Seeded generator (mulberry32), so a failure can be reproduced from its run number. */
 function random(seed: number) {

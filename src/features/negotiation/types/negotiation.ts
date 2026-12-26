@@ -25,8 +25,8 @@ export type NegotiationState = {
  * - `accept`: a deal at `price`; it goes to the seller, who decides.
  * - `forward`: the buyer's last offer is acceptable to the seller but below the agent's price. The agent doesn't
  *   agree; it passes the offer (`price` = the buyer's own offer) to the seller as an offer.
- * - `final`: the offer limit is reached; `price` is best and final.
- * - `end`: an offer below the best-and-final price.
+ * - `final`: the offer limit is reached; `price` stays, and one more offer is heard.
+ * - `end`: an unacceptable offer after `final`.
  * - `suspicious`: far above the asking price (overpayment-scam pattern). Never forwarded to the seller.
  */
 export type NegotiationAction = 'hold' | 'counter' | 'accept' | 'forward' | 'final' | 'end' | 'suspicious';

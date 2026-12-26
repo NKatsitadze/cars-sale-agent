@@ -65,7 +65,10 @@ describe('agentTurnService', () => {
 
     await turn();
 
-    expect(runAgentToolService).toHaveBeenCalledWith({ listing, conversation, name: 'make_offer', input: { amount: 8000 } });
+    const call = vi.mocked(runAgentToolService).mock.lastCall?.[0];
+    expect(call).toMatchObject({ listing, name: 'make_offer', input: { amount: 8000 } });
+    // The tools read the buyer's own words, so they need the message this turn answers too.
+    expect(call?.conversation.messages[2]).toMatchObject({ role: 'user', content: [{}, text('Would you take 8000?')] });
     const toolTurn = { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: '{"result":"price_holds","price":"10,000 USD"}', is_error: false }] };
     expect(appended()[1]?.messages).toEqual([{ role: 'assistant', content: [toolUse('t1', 'make_offer', { amount: 8000 })] }, toolTurn]);
     expect(sent[1]).toContain('price_holds');

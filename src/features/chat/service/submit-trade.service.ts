@@ -3,6 +3,7 @@ import 'server-only';
 import { conversationRepository } from '@/features/chat/repository/conversation';
 import { reviewTradeService } from '@/features/chat/service/review-trade.service';
 import { type AgentToolOutput, type AgentToolServiceParams } from '@/features/chat/types/chat';
+import { checkCurrency } from '@/features/chat/utils/check-currency';
 import { checkTrade } from '@/features/chat/utils/check-trade';
 import { dealStatusOutput } from '@/features/chat/utils/deal-status-output';
 import { type SubmitTradeInputType } from '@/features/chat/validations/agent-tools';
@@ -56,7 +57,7 @@ export async function submitTradeService({
   const { askingPrice, currency, floorPrice } = terms;
   const listingForBuyer = { ...listing, askingPrice, currency };
 
-  const stopped = checkTrade(listingForBuyer, input);
+  const stopped = checkTrade(listingForBuyer, input) ?? checkCurrency(input.currency, currency, conversation.messages);
   if (stopped) return ok(stopped);
   if ((negotiation.refusedTrades ?? 0) >= MAX_REFUSED_TRADES) {
     return ok({ result: 'no_more_trades', next: "This buyer can't send more trades for this car. Say so politely; a cash offer is still welcome." });

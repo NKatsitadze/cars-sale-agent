@@ -22,7 +22,7 @@ import { submitTradeService } from './submit-trade.service';
 
 const listing = { _id: new ObjectId(), askingPrice: 10_000, currency: 'USD', trades: { allowed: true, rules: '' } } as StoredListing;
 const buyer = { name: 'Levan', phone: '+995555000000', telegramUserId: 1, telegramChatId: 2, verifiedAt: new Date() };
-const conversation = { _id: new ObjectId(), buyer } as StoredConversation;
+const conversation = { _id: new ObjectId(), buyer, messages: [] as StoredConversation['messages'] } as StoredConversation;
 const input: SubmitTradeInputType = {
   item: 'Honda Fit 2012, 150,000 km, good condition', item_value: 7_500, cash_from_buyer: 2_000, cash_from_seller: 0, currency: 'USD',
   viewing_time: 'Saturday 11:00',
@@ -107,6 +107,15 @@ describe('submitTradeService', () => {
 
     expect((await submit()).data).toMatchObject({ result: 'cash_offer', next: expect.stringContaining('make_offer') });
     expect(sendDealService).not.toHaveBeenCalled();
+  });
+
+  it("refuses amounts in another currency, from the model or in the buyer's words", async () => {
+    const inLari = { ...conversation, messages: [{ role: 'user' as const, content: 'My Honda plus 2000 lari' }] };
+
+    expect((await submit(conversation, listing, { currency: 'GEL' })).data).toMatchObject({ result: 'wrong_currency' });
+    expect((await submit(inLari)).data).toMatchObject({ result: 'wrong_currency' });
+    expect(reviewTradeService).not.toHaveBeenCalled();
+    expect(negotiationRepository.countRefusedTrade).not.toHaveBeenCalled();
   });
 
   it('stops on the code rules without asking the model', async () => {

@@ -35,7 +35,7 @@ function toOutcome({ action, price }: NegotiationMove, dealType: StoredListing['
  * move's wording.
  */
 export async function makeOfferService({ listing, conversation, input }: AgentToolServiceParams<MakeOfferInputType>): Promise<ServiceResult<AgentToolOutput>> {
-  const wrongCurrency = checkCurrency(input.currency, listing.currency);
+  const wrongCurrency = checkCurrency(input.currency, listing.currency, conversation.messages);
   if (wrongCurrency) return ok(wrongCurrency);
   if (!conversation.buyer) {
     await conversationRepository.requestVerification(conversation._id);

@@ -7,7 +7,7 @@ Turn this template into a new project. Run once, right after cloning. Work throu
 - Project name (human) and package name (kebab-case)
 - One-line description
 - Keep the `notes` reference feature? (default: remove it once the first real feature exists — keeping it for now is fine)
-- Git hosting: GitLab (identomat default) or GitHub — decides whether `.github/` stays
+- Git hosting: GitLab (default) or GitHub — decides whether `.github/` stays
 
 ## Step 2 — Rename
 

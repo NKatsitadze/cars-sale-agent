@@ -23,7 +23,7 @@ const TERMINAL: Partial<Record<NegotiationStatus, NegotiationAction>> = { accept
  * - Only a serious offer (a share of the asking price set by the seller's style) that is higher than the buyer's
  *   previous one earns one small step down. The step size is fixed, so lowballing gains nothing.
  * - Never below the floor or the buyer's own offer, never above the asking price.
- * - At the offer limit: an acceptable offer goes to the seller as an offer; otherwise the price is best and final.
+ * - At the offer limit: an acceptable offer goes to the seller as an offer; otherwise the price stays and one more is heard.
  * - Pure and deterministic: the same inputs always give the same move, so starting over gains nothing.
  */
 export function nextMove(limits: NegotiationLimits, state: NegotiationState, offer: number): NegotiationMove {

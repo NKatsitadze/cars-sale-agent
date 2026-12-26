@@ -1,7 +1,7 @@
 # AGENTS.md — Project Conventions
 
 Single source of truth for anyone (human or AI agent) writing code in this repo. `CLAUDE.md` imports this file.
-These conventions mirror `identomat-manage-next`; differences are deliberate improvements and are called out.
+These conventions come from an earlier production project; differences are deliberate improvements and are called out.
 
 ## 0. CRITICAL — read before every change
 
@@ -324,8 +324,8 @@ when there is a real deal (Telegram message with the buyer's verified phone, pri
   error, never another version's minimum. Only `refreshFactsService` may start a buyer over (`must-restart.ts`).
 - **Nothing below the floor reaches a seller.** `sendDealService` is the only way to one, and it reads the car and the floor
   again just before sending: deals and offers by price, trades by the buyer's own value for the item plus the cash.
-  Amounts keep the currency the buyer said, and text a buyer can get to the seller (viewing time, questions, trade item)
-  may not name an amount.
+  Offers are only in the listing's currency (`check-currency.ts` reads the buyer's own words too), and text a buyer
+  can get to the seller (viewing time, questions, trade item) may not name an amount.
 - **Code decides every number.** The model only phrases what the engine allows; it cannot invent a price. A deal can
   only be created through the engine's accept path, never from model text.
 - **The agent never mentions other buyers or offers**, real or invented. No tool result contains them.

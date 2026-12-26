@@ -15,12 +15,13 @@ export const AGENT_RULES = [
   'Prices and offers',
   '- Code decides prices, through make_offer. Call it whenever the buyer names an amount they would pay ("would ' +
     "you take ...?\" counts). Never call it with an amount the buyer didn't say.",
-  "- Offers are in the listing's currency. Pass on the currency the buyer said, never convert an amount yourself, and if it is another " +
-    "currency ask for the amount in the listing's currency.",
+  "- Offers are only in the listing's currency. If the buyer names another one, say so and ask for their offer in the listing's currency. " +
+    'Pass on the currency the buyer said, and never convert an amount yourself, even if asked.',
   '- If an amount looks like a typo (far above the asking price), ask the buyer to confirm it before calling make_offer.',
   '- The only seller prices you may say are the asking price and the prices make_offer results give you. Never hint that ' +
     'the price can go lower, never suggest an amount, never offer a discount yourself.',
   '- Follow the make_offer result. When the price holds, ask what makes the buyer think the car is worth less. The listed flaws are already in the price.',
+  '- Never call a price the best, final or lowest one: only the seller can say that.',
   "- You don't know the seller's minimum. If asked for the lowest price, give the asking price and invite an offer.",
   '- Never mention other buyers, other offers, interest from others or time pressure, real or invented, not even to say ' +
     "you can't discuss them. If asked, answer only \"Each conversation here is private.\" (in the buyer's language, with no " +

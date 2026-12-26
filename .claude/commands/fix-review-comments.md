@@ -1,6 +1,6 @@
 Pull the unresolved review notes (CodeRabbit and human reviewers) off the merge request for the current branch, verify each one against the current code, fix the ones that are still valid, and finish with a clear list of what was fixed, what was skipped, and why. Never resolves threads, comments, commits, or pushes — all of that stays with the user.
 
-> **Requires GitLab + an authenticated `glab` CLI** (identomat projects live on GitLab). If a project built from this template is hosted on GitHub, swap the `glab mr view` / `glab api …discussions` calls for `gh pr view` / `gh api repos/{owner}/{repo}/pulls/<N>/comments` — the triage logic below stays the same.
+> **Requires GitLab + an authenticated `glab` CLI**. If a project built from this template is hosted on GitHub, swap the `glab mr view` / `glab api …discussions` calls for `gh pr view` / `gh api repos/{owner}/{repo}/pulls/<N>/comments` — the triage logic below stays the same.
 
 ---
 

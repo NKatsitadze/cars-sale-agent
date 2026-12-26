@@ -31,9 +31,9 @@ unanswered link pauses itself; chats and buyers' numbers are deleted 30 days aft
 ## How the price is protected
 
 - **Code decides every number.** A pure, deterministic negotiation engine holds the price against low offers and asks
-  why; only a serious offer that moved up earns one small, fixed step down; never below the minimum; three offers, then
-  best and final, and an acceptable last offer is passed to the seller to decide. Property tests run 5,000 random
-  negotiations, and breaking a rule on purpose makes them fail.
+  why; only a serious offer that moved up earns one small, fixed step down; never below the minimum; after three
+  offers the price stays, and an acceptable last offer is passed to the seller to decide. Property tests run 5,000
+  random negotiations, and breaking a rule on purpose makes them fail.
 - **The model never sees the minimum.** It is stored apart from the listing and read only by the engine's caller. The
   agent's `make_offer` tool returns a result and the one price it may say, worded in code. Tests check that the floor
   is absent from every request sent to the model during a negotiation that probes down to it.
@@ -41,7 +41,8 @@ unanswered link pauses itself; chats and buyers' numbers are deleted 30 days aft
   buyer and car (an atomic claim), undone if Telegram can't deliver it.
 - **One last check before the seller.** Whatever happened in the chat, the service that messages the seller reads the car
   and the minimum again and stops anything below it. Trades count too: the buyer's own value for the item plus their cash
-  must reach the minimum. An amount in another currency is never counted as if it were the car's.
+  must reach the minimum. Offers are only in the car's currency, and code checks the
+  buyer's own words for that, not just what the model reports.
 - **An edit never moves a price under a buyer.** A seller can edit a published car at the same link. The price, minimum and
   currency are versioned: a buyer who already negotiates keeps the ones they started with, unless the public price drops
   below what they are being asked (they start again at the new one). Everything else applies at once, and the agent is told
