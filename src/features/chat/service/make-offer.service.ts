@@ -43,7 +43,8 @@ export async function makeOfferService({ listing, conversation, input }: AgentTo
       result: 'needs_verification',
       next:
         'Before any offer the buyer verifies their phone number (Telegram or SMS, under the chat). The seller gets the number ' +
-        'only if a deal is agreed. Ask them to verify. Once they have, call make_offer with the amount they already named; ' +
+        "only if a deal is agreed. Ask them to verify, and say only that you'll check the offer after that: it isn't known yet whether " +
+        'it can be passed on. Once they have, call make_offer with the amount they already named; ' +
         "don't ask them to repeat it.",
     });
   }

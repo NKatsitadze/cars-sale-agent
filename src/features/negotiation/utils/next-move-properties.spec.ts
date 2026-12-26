@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAX_BUYER_OFFERS, SERIOUS_SHARE } from '@/features/negotiation/constants/negotiation';
+import { FIRM_AFTER_REPEATS, MAX_BUYER_OFFERS, SERIOUS_SHARE } from '@/features/negotiation/constants/negotiation';
 import {
   type NegotiationLimits,
   type NegotiationMove,
@@ -74,14 +74,15 @@ describe(`nextMove properties over ${RUNS} random negotiations`, () => {
     }
   });
 
-  it('passes an offer to the seller only when it is acceptable and the offer limit is reached', () => {
+  it('passes an offer to the seller only when it is acceptable and the buyer is out of offers or firm', () => {
     for (const s of SCENARIOS) {
       const { moves } = playOut(s);
       moves.forEach((move, i) => {
         if (move.action !== 'forward' || moves[i - 1]?.action === 'forward') return;
         expect(move.price, `run ${s.run}`).toBe(s.offers[i]);
         expect(move.price, `run ${s.run}`).toBeGreaterThanOrEqual(s.limits.floorPrice);
-        expect(move.state.offersMade, `run ${s.run}`).toBeGreaterThanOrEqual(MAX_BUYER_OFFERS);
+        const { offersMade, repeats = 0 } = move.state;
+        expect(offersMade >= MAX_BUYER_OFFERS || repeats >= FIRM_AFTER_REPEATS, `run ${s.run}`).toBe(true);
       });
     }
   });
@@ -95,6 +96,22 @@ describe(`nextMove properties over ${RUNS} random negotiations`, () => {
         expect(move.price, `run ${s.run}`).toBeLessThanOrEqual(s.offers[i] ?? 0);
       });
     }
+  });
+
+  it('never uses up an offer, moves the price or ends the talk when the buyer names no more than before', () => {
+    let repeats = 0;
+    for (const s of SCENARIOS) {
+      const { moves, states } = playOut(s);
+      moves.forEach((move, i) => {
+        const before = states[i];
+        if (!before || !['open', 'final'].includes(before.status) || (s.offers[i] ?? 0) > (before.lastBuyerOffer ?? 0)) return;
+        if (move.action === 'accept') return;
+        repeats += 1;
+        expect(['hold', 'final', 'forward'], `run ${s.run}`).toContain(move.action);
+        expect(move.state, `run ${s.run}`).toMatchObject({ offersMade: before.offersMade, currentPrice: before.currentPrice });
+      });
+    }
+    expect(repeats).toBeGreaterThan(1_000);
   });
 
   it(`stops negotiating after ${MAX_BUYER_OFFERS} offers`, () => {

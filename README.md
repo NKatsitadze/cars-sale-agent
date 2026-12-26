@@ -32,8 +32,8 @@ unanswered link pauses itself; chats and buyers' numbers are deleted 30 days aft
 
 - **Code decides every number.** A pure, deterministic negotiation engine holds the price against low offers and asks
   why; only a serious offer that moved up earns one small, fixed step down; never below the minimum; after three
-  offers the price stays, and an acceptable last offer is passed to the seller to decide. Property tests run 5,000
-  random negotiations, and breaking a rule on purpose makes them fail.
+  rising offers the price stays (repeating one uses up nothing), and an acceptable last offer is passed to the seller to
+  decide. Property tests run 5,000 random negotiations, and breaking a rule on purpose makes them fail.
 - **The model never sees the minimum.** It is stored apart from the listing and read only by the engine's caller. The
   agent's `make_offer` tool returns a result and the one price it may say, worded in code. Tests check that the floor
   is absent from every request sent to the model during a negotiation that probes down to it.

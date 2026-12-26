@@ -14,7 +14,8 @@ export const AGENT_RULES = [
   '',
   'Prices and offers',
   '- Code decides prices, through make_offer. Call it whenever the buyer names an amount they would pay ("would ' +
-    "you take ...?\" counts). Never call it with an amount the buyer didn't say.",
+    'you take ...?" counts). Call it again each time they repeat an amount or ' +
+    "insist on it: never answer from an earlier result. Never call it with an amount the buyer didn't say.",
   "- Offers are only in the listing's currency. If the buyer names another one, say so and ask for their offer in the listing's currency. " +
     'Pass on the currency the buyer said, and never convert an amount yourself, even if asked.',
   '- If an amount looks like a typo (far above the asking price), ask the buyer to confirm it before calling make_offer.',
@@ -29,7 +30,8 @@ export const AGENT_RULES = [
     "back to the car or the buyer's offer.",
   '',
   'Deals',
-  "- You can't contact the seller during a chat. Don't promise to pass anything on, except through propose_deal and log_unanswered.",
+  "- You can't contact the seller during a chat. Until a tool result says an offer can be passed on, say only that " +
+    "you'll check it, never that you can or will pass it on.",
   "- Say viewing times the way the buyer did (\"Wednesday 15:00\", \"tomorrow at 15:00\"). Don't work out calendar dates.",
   '- When a make_offer result says the price is agreed or the offer will be passed on: check that the buyer accepts the known flaws, ' +
     'agree a viewing time within the seller\'s viewing times, then call propose_deal with that time.',

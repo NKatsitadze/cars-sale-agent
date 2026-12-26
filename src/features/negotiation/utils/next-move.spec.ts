@@ -37,9 +37,43 @@ describe('nextMove: a lowballer never moves the price', () => {
   });
 
   it('after best and final: forwards an acceptable offer, ends a low one, accepts the final price', () => {
-    expect(steps([8_000, 8_000, 8_500, 9_000]).at(-1)).toEqual(['forward', 9_000]);
-    expect(steps([8_000, 8_000, 8_500, 8_800]).at(-1)).toEqual(['end', 10_000]);
-    expect(steps([8_000, 8_000, 8_500, 10_000]).at(-1)).toEqual(['accept', 10_000]);
+    expect(steps([8_000, 8_200, 8_500, 9_000]).at(-1)).toEqual(['forward', 9_000]);
+    expect(steps([8_000, 8_200, 8_500, 8_800]).at(-1)).toEqual(['end', 10_000]);
+    expect(steps([8_000, 8_200, 8_500, 10_000]).at(-1)).toEqual(['accept', 10_000]);
+  });
+});
+
+describe('nextMove: naming no more than before', () => {
+  it('uses up no offer, so a later fair offer still reaches the seller', () => {
+    expect(steps([7_000, 7_000, 7_500, 7_500, 8_000, 8_000, 7_000, 9_000])).toEqual([
+      ['hold', 10_000],
+      ['hold', 10_000],
+      ['hold', 10_000],
+      ['hold', 10_000],
+      ['final', 10_000],
+      ['final', 10_000],
+      ['final', 10_000],
+      ['forward', 9_000],
+    ]);
+  });
+
+  it.each([
+    { name: 'acceptable: it goes to the seller', offers: [9_300, 9_300, 9_300], last: ['forward', 9_300] },
+    { name: "acceptable and lowered: at the buyer's latest amount", offers: [9_300, 9_200, 9_100], last: ['forward', 9_100] },
+    { name: 'too low: one last offer is heard', offers: [7_000, 7_000, 6_500], last: ['final', 10_000] },
+  ])('three times in a row is the buyer\'s last word ($name)', ({ offers, last }) => {
+    expect(steps(offers).at(-1)).toEqual(last);
+  });
+
+  it('gives the same answer above and below the minimum until the last word', () => {
+    const actions = (offer: number) => play([offer, offer], { ...LIMITS, style: 'firm' }).map((move) => [move.action, move.price]);
+    expect(actions(9_100)).toEqual(actions(8_900));
+  });
+
+  it('starts counting again after a higher offer, also on a record saved before repeats were counted', () => {
+    expect(play([7_000, 7_000, 7_500]).at(-1)?.state.repeats).toBeUndefined();
+    const older: NegotiationState = { currentPrice: 10_000, lastBuyerOffer: 8_000, offersMade: 2, status: 'open' };
+    expect(nextMove(LIMITS, older, 8_000)).toMatchObject({ action: 'hold', state: { offersMade: 2, repeats: 1 } });
   });
 });
 
@@ -52,11 +86,11 @@ describe('nextMove: a serious buyer', () => {
     ]);
   });
 
-  it('earns nothing for repeating an offer, and its last offer goes to the seller', () => {
+  it('earns nothing for repeating an offer, and a step for the next higher one', () => {
     expect(steps([9_300, 9_300, 9_400])).toEqual([
       ['counter', 9_800],
       ['hold', 9_800],
-      ['forward', 9_400],
+      ['counter', 9_600],
     ]);
   });
 

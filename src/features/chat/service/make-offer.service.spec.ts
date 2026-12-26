@@ -35,7 +35,7 @@ describe('makeOfferService', () => {
   it('asks an unverified buyer to verify first, and counts nothing', async () => {
     const { data } = await offer(9_000, { ...verified, buyer: null });
 
-    expect(data).toMatchObject({ result: 'needs_verification' });
+    expect(data).toMatchObject({ result: 'needs_verification', next: expect.stringContaining("say only that you'll check the offer") });
     expect(conversationRepository.requestVerification).toHaveBeenCalledWith(verified._id);
     expect(negotiationRepository.findOrStart).not.toHaveBeenCalled();
   });
@@ -44,7 +44,7 @@ describe('makeOfferService', () => {
     const { data, status } = await offer(8_000);
 
     expect(status).toBe(200);
-    expect(data).toMatchObject({ result: 'price_holds', price: '10,000 USD', offers_left: 2 });
+    expect(data).toMatchObject({ result: 'price_holds', price: '10,000 USD', offers_left: 3 });
     expect(negotiationRepository.findOrStart).toHaveBeenCalledWith(listing, buyer.phone);
     expect(vi.mocked(negotiationRepository.save).mock.lastCall?.slice(1)).toEqual([
       { currentPrice: 10_000, lastBuyerOffer: 8_000, offersMade: 1, status: 'open' }, null,

@@ -17,12 +17,16 @@ const NO_LIMIT_HINT = "Don't say whether a lower offer would work or where the s
  */
 export function describeMove({ action, price: movePrice, state }: NegotiationMove, terms: Terms): AgentToolOutput {
   const price = formatPrice(movePrice, terms.currency);
-  const offersLeft = Math.max(0, MAX_BUYER_OFFERS - state.offersMade);
+  // One more than the limit: after it, a last offer is still heard.
+  const offersLeft = MAX_BUYER_OFFERS + 1 - state.offersMade;
   switch (action) {
     case 'hold':
       return {
         result: 'price_holds', price, offers_left: offersLeft,
-        next: `The price stays ${price}. Ask what makes the buyer think it is worth less.`,
+        next: state.repeats
+          ? `The price stays ${price}. This is no more than the buyer already offered, so it used up none of their offers. ` +
+            'If they name it once more or say it is all they have, call make_offer again with it: the answer can be different.'
+          : `The price stays ${price}. Ask what makes the buyer think it is worth less.`,
       };
     case 'counter':
       return terms.dealType === 'offers-only'
@@ -49,8 +53,10 @@ export function describeMove({ action, price: movePrice, state }: NegotiationMov
     case 'final':
       return {
         // Not "best and final": an acceptable next offer still goes to the seller, so those words would turn out untrue.
-        result: 'price_stays', price,
-        next: `The price stays ${price}; you can't agree to less. The buyer can take it. If they name another amount, call make_offer: it is their last offer.`,
+        result: 'price_stays', price, offers_left: 1,
+        next:
+          `The price stays ${price}; you can't agree to less. Tell the buyer clearly that they can take it or make one last offer. ` +
+          'If they name another amount, call make_offer.',
       };
     case 'end':
       return { result: 'no_deal', price, next: 'There is no deal at that price and the negotiation is closed. Thank the buyer politely.' };

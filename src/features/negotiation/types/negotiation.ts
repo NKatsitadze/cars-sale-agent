@@ -16,6 +16,8 @@ export type NegotiationState = {
   currentPrice: number;
   lastBuyerOffer: number | null;
   offersMade: number;
+  /** Times in a row the buyer named no more than before. Missing on older records. */
+  repeats?: number;
   status: NegotiationStatus;
 };
 
@@ -25,8 +27,8 @@ export type NegotiationState = {
  * - `accept`: a deal at `price`; it goes to the seller, who decides.
  * - `forward`: the buyer's last offer is acceptable to the seller but below the agent's price. The agent doesn't
  *   agree; it passes the offer (`price` = the buyer's own offer) to the seller as an offer.
- * - `final`: the offer limit is reached; `price` stays, and one more offer is heard.
- * - `end`: an unacceptable offer after `final`.
+ * - `final`: the offer limit is reached, or the buyer keeps repeating an amount; `price` stays, and one more offer is heard.
+ * - `end`: a higher but still unacceptable offer after `final`.
  * - `suspicious`: far above the asking price (overpayment-scam pattern). Never forwarded to the seller.
  */
 export type NegotiationAction = 'hold' | 'counter' | 'accept' | 'forward' | 'final' | 'end' | 'suspicious';

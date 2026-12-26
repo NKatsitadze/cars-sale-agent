@@ -22,14 +22,14 @@ function play(offers: number[], terms: typeof TERMS | { [K in keyof typeof TERMS
 describe('describeMove', () => {
   it('holds against a lowball and says how many offers are left', () => {
     expect(play([8_000])[0]).toEqual({
-      result: 'price_holds', price: '10,000 USD', offers_left: 2, next: 'The price stays 10,000 USD. Ask what makes the buyer think it is worth less.',
+      result: 'price_holds', price: '10,000 USD', offers_left: 3, next: 'The price stays 10,000 USD. Ask what makes the buyer think it is worth less.',
     });
   });
 
   it('gives one step for a serious raised offer, and agrees when the buyer meets the price', () => {
     const [counter, agreed] = play([9_500, 9_800]);
 
-    expect(counter).toMatchObject({ result: 'counter', price: '9,800 USD', offers_left: 2 });
+    expect(counter).toMatchObject({ result: 'counter', price: '9,800 USD', offers_left: 3 });
     expect(agreed).toMatchObject({ result: 'agreed', price: '9,800 USD' });
     expect(agreed?.next).toContain('subject to the viewing');
     expect(agreed?.next).toContain('propose_deal');
@@ -61,6 +61,13 @@ describe('describeMove', () => {
 
     expect(moves[2]).toMatchObject({ result: 'price_stays', price: '10,000 USD' });
     expect(moves[3]).toMatchObject({ result: 'no_deal' });
+  });
+
+  it('says a repeated offer used up nothing, and warns before the last one', () => {
+    const [, repeat, , warned] = play([8_000, 8_000, 8_100, 8_200]);
+
+    expect(repeat).toMatchObject({ result: 'price_holds', offers_left: 3, next: expect.stringContaining('call make_offer again') });
+    expect(warned).toMatchObject({ result: 'price_stays', offers_left: 1, next: expect.stringContaining('one last offer') });
   });
 
   it('never calls a price best or final, because an acceptable next offer still goes to the seller', () => {

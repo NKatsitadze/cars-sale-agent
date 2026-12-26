@@ -87,8 +87,10 @@ Cron (GitHub Actions, hourly) ──> /api/cron/tick: 48h expiry, 2-week check-i
     - never below the floor or the buyer's own offer, never above the asking price;
     - a deal when the buyer meets the agent's current price (or comes within 1% of the asking price of it, at or above
       the floor);
-    - at most 3 offers. On the last one, an offer at or above the floor but below the agent's price is **passed to the
-      seller as an offer** (the agent doesn't agree); otherwise the price stays and one more offer is heard;
+    - at most 3 offers, each higher than the one before. Naming no more than before uses up no offer, but the same (or
+      less) three times in a row is the buyer's last word and counts as the last offer. On the last one, an offer at or
+      above the floor but below the agent's price is **passed to the seller as an offer** (the agent doesn't agree);
+      otherwise the price stays, the agent says so, and one more offer is heard;
     - an offer far above the asking price is an overpayment-scam pattern and never reaches the seller.
   - Known, accepted leak: on the last offer, "passed to the seller" vs "the price stays" tells that buyer whether their
     offer reached the minimum. One yes/no per buyer, and one phone number gets one negotiation.

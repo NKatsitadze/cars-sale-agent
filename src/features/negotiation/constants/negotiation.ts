@@ -1,7 +1,13 @@
 import { type NegotiationStyle } from '@/features/negotiation/types/negotiation';
 
-/** Offers per buyer and listing. The last one is either a deal, an offer passed to the seller, or the price stays and one more is heard. */
+/**
+ * Offers per buyer and listing, each higher than the one before. The last one is either a deal, an offer passed to the
+ * seller, or the price stays and one more is heard.
+ */
 export const MAX_BUYER_OFFERS = 3;
+
+/** Naming no more than before uses up no offer, but this many times in a row is the buyer's last word: treated like the offer limit. */
+export const FIRM_AFTER_REPEATS = 2;
 
 /** Trades a buyer may have refused on one car. A limit, so the item's value can't be raised step by step to find the minimum. */
 export const MAX_REFUSED_TRADES = 3;

@@ -46,7 +46,9 @@ export async function submitTradeService({
     await conversationRepository.requestVerification(conversation._id);
     return ok({
       result: 'needs_verification',
-      next: 'Before a trade offer the buyer verifies their phone number (under the chat). Once they have, call submit_trade again with the same details.',
+      next:
+        "Before a trade offer the buyer verifies their phone number (under the chat). Say only that you'll check the trade after that. " +
+        'Once they have, call submit_trade again with the same details.',
     });
   }
   const negotiation = await negotiationRepository.findOrStart(listing, conversation.buyer.phone);
