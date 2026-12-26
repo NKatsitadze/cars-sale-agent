@@ -29,7 +29,7 @@ export type EndReason = 'abusive' | 'scam' | 'spam';
 export type ConversationDocument = {
   listingId: ObjectId;
   deviceId: string;
-  /** The facts the agent answers from, frozen when the chat started, so the prompt never changes under the history. */
+  /** The facts the agent answers from. Replaced only when the seller edits the car, together with a note in the history that says so. */
   factSheet: string;
   /** Exactly what the model saw, in order. Append-only: earlier turns are never edited. */
   messages: MessageParam[];
@@ -70,7 +70,15 @@ export type AgentToolServiceParams<Input> = AgentToolContext & { input: Input };
 
 export type RunAgentToolServiceParams = AgentToolContext & { name: string; input: unknown };
 
-export type AgentTurnServiceParams = AgentToolContext & { text: string; now: Date };
+/** What an edit changed in a fact sheet, as the agent reads it. */
+export type ListingChanges = { note: string; flawsChanged: boolean };
+
+/** The seller edited the car during the chat: the new fact sheet, and what changed in it. */
+export type ListingUpdate = ListingChanges & { factSheet: string };
+
+export type RefreshFactsServiceParams = AgentToolContext;
+
+export type AgentTurnServiceParams = AgentToolContext & { text: string; now: Date; update: ListingUpdate | null };
 
 export type SendChatMessageServiceParams = { slug: string; deviceId: string; ip: string; text: string };
 

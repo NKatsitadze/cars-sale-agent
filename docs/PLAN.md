@@ -232,7 +232,7 @@ Paid steps follow the usual rule: an estimate first, then Nika's OK for that run
   - share page (link, copy, QR), printable A4 sign, "My cars".
   - **Changed from the plan:** step 2 uses a fixed checklist of common buyer questions (one tap to add) instead of AI
     follow-up questions, which keeps it free. The draft is written in English.
-  - **Not yet:** editing a published car, pause / sold from the dashboard (comes with milestone 6), the buyer page
+  - **Not yet:** editing a published car (built after launch, see the end), pause / sold from the dashboard (comes with milestone 6), the buyer page
     `/s/<slug>` (milestone 5).
 - **Milestone 5 done:**
   - buyer page `/s/<slug>` (public, not indexed): car summary, known flaws, seller's answers, viewings, safety notes;
@@ -266,7 +266,7 @@ Paid steps follow the usual rule: an estimate first, then Nika's OK for that run
   - `submit_trade`: code rules (trades off, vague item, cash both ways, overpayment, seller asked to add the car's
     value), then a small Haiku check (forward / absurd / scam; unclear → forward); trade deals have their own wording;
   - the chat shows where the buyer's deal stands; the agent is told too (declined, expired…) and won't send another.
-  - **Not yet:** editing a published car (answering the unanswered questions comes with it). Conversation fixes noted
+  - **Not yet:** editing a published car (built after launch, see the end). Conversation fixes noted
     by Nika: carry the offer through phone verification instead of asking again; check viewing-days wording.
 - **Milestone 7 done (code; needs Nika's sender.ge key for real SMS):**
   - buyers can verify with an SMS code instead of Telegram: Georgian mobiles only (+995 5…), 6-digit code valid 5
@@ -309,3 +309,16 @@ Paid steps follow the usual rule: an estimate first, then Nika's OK for that run
   item, and value plus cash must reach the floor (three refused trades are the limit, with the same reply as an
   unsuitable item); money dressed up as a trade goes back to `make_offer`; a viewing time or a logged question can't
   carry an amount; `sendDealService` checks the car's status and the floor again just before the seller is messaged.
+- **After launch, editing a published car** (`/dashboard/listings/[id]/edit`, same link and QR code):
+  - price, minimum and currency are versioned terms in `listing_floors`; the first change writes the original down, so
+    older records need no migration, and the new version is written before the listing points at it;
+  - who gets what: new buyers the new terms; buyers already negotiating keep theirs, or start again when the public price
+    drops below what they are asked or the currency changes; a deal already sent never changes. Style, deal type and
+    details apply to everyone at once. The seller's Telegram message says when earlier terms applied;
+  - open chats: before each reply the stored fact sheet is compared with the current one, replaced if needed, and the agent
+    gets a note naming the changed parts (never the minimum). When the flaws changed, code sends nothing to the seller in that
+    turn, because the message says the buyer accepted them;
+  - a revision number refuses an edit made from an old copy; a sold car can't be edited; saving confirms the facts;
+  - unanswered questions are answered there, and leave the list when their answer is saved;
+  - checked with 3,000 random negotiations with edits in between and dev conversations with a mid-chat edit
+    (`evals/edit-scenarios.ts`).

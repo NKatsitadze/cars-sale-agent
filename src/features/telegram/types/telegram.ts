@@ -42,6 +42,8 @@ export type DealMessageInput = {
   viewingTime: string;
   /** Set for a trade offer: what the buyer offers instead of (part of) the price. */
   trade: TradeOffer | null;
+  /** This buyer started before the seller changed the price or minimum, and kept the earlier ones. */
+  earlierTerms: boolean;
 };
 
 /** decline / progress on a new deal; sold / fell-through once it is in progress. */

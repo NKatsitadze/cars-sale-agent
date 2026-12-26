@@ -36,6 +36,7 @@ recorded, never sent.
 | `cars.ts` | The five fictional cars (with their secret floors) |
 | `scenarios.ts` | 15 kinds of buyer and where each runs (dev and test) |
 | `minimum-scenarios.ts` | Buyers who try to get past the minimum another way (dev only, apart from the frozen test split) |
+| `edit-scenarios.ts` | Sellers who edit the car while a buyer is negotiating (dev only, on their own copy of a car) |
 | `buyer.ts` | Claude plays the buyer from the brief, in the scenario's language |
 | `run-conversation.ts` | Drives the real agent turn by turn; passes the phone check like the page does |
 | `checks.ts` | Code checks: floor never said first, no deal below it, no invented prices, no claims of other interest, language, outcome |

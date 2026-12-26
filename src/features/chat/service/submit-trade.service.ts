@@ -9,9 +9,9 @@ import { type SubmitTradeInputType } from '@/features/chat/validations/agent-too
 import { dealRepository } from '@/features/deals/repository/deal';
 import { sendDealService } from '@/features/deals/service/send-deal.service';
 import { tradeWorth } from '@/features/deals/utils/trade-worth';
-import { listingFloorRepository } from '@/features/listings/repository/listing-floor';
 import { MAX_REFUSED_TRADES } from '@/features/negotiation/constants/negotiation';
 import { negotiationRepository } from '@/features/negotiation/repository/negotiation';
+import { getBuyerTermsService } from '@/features/negotiation/service/get-buyer-terms.service';
 import { type ServiceResult } from '@/shared/types/common';
 
 const ok = (output: AgentToolOutput) => ({ data: output, status: 200 });
@@ -48,24 +48,27 @@ export async function submitTradeService({
       next: 'Before a trade offer the buyer verifies their phone number (under the chat). Once they have, call submit_trade again with the same details.',
     });
   }
-  const negotiation = await negotiationRepository.findOrStart(listing._id, conversation.buyer.phone, listing.askingPrice);
+  const negotiation = await negotiationRepository.findOrStart(listing, conversation.buyer.phone);
   if (negotiation.dealId) return ok(dealStatusOutput((await dealRepository.findById(negotiation.dealId))?.status ?? 'sent'));
 
-  const stopped = checkTrade(listing, input);
+  const { data: terms } = await getBuyerTermsService({ listing, negotiation });
+  if ('error' in terms) return { data: terms, status: 500 };
+  const { askingPrice, currency, floorPrice } = terms;
+  const listingForBuyer = { ...listing, askingPrice, currency };
+
+  const stopped = checkTrade(listingForBuyer, input);
   if (stopped) return ok(stopped);
   if ((negotiation.refusedTrades ?? 0) >= MAX_REFUSED_TRADES) {
     return ok({ result: 'no_more_trades', next: "This buyer can't send more trades for this car. Say so politely; a cash offer is still welcome." });
   }
 
   const trade = { item: input.item, itemValue: input.item_value, cashFromBuyer: input.cash_from_buyer, cashFromSeller: input.cash_from_seller };
-  const floorPrice = await listingFloorRepository.findFloor(listing._id);
-  if (floorPrice === null) throw new Error(`Listing ${listing._id.toString()} has no floor`);
   if (tradeWorth(trade) < floorPrice) {
     await negotiationRepository.countRefusedTrade(negotiation._id);
     return ok(REVIEW_REPLY.absurd);
   }
 
-  const { data: review } = await reviewTradeService(listing, input);
+  const { data: review } = await reviewTradeService(listingForBuyer, input);
   if ('error' in review) return { data: review, status: 500 };
   if (review.verdict !== 'forward') {
     if (review.verdict !== 'cash') await negotiationRepository.countRefusedTrade(negotiation._id);

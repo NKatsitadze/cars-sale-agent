@@ -8,7 +8,7 @@ vi.mock('@/features/negotiation/repository/negotiation', () => ({
   negotiationRepository: { findOrStart: vi.fn(), claimDeal: vi.fn(async () => true), releaseDeal: vi.fn(), close: vi.fn() },
 }));
 vi.mock('@/features/listings/repository/listing', () => ({ listingRepository: { findById: vi.fn() } }));
-vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { findFloor: vi.fn() } }));
+vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { find: vi.fn() } }));
 vi.mock('@/features/telegram/service/send-deal-message.service', () => ({ sendDealMessageService: vi.fn(async () => ({ data: { messageId: 5 }, status: 200 })) }));
 vi.mock('@/shared/lib/sentry', () => ({ sendServerErrorToSentry: vi.fn() }));
 
@@ -17,7 +17,7 @@ import { dealRepository } from '@/features/deals/repository/deal';
 import { type SendDealServiceParams, type TradeOffer } from '@/features/deals/types/deal';
 import { listingRepository } from '@/features/listings/repository/listing';
 import { listingFloorRepository } from '@/features/listings/repository/listing-floor';
-import { type StoredListing } from '@/features/listings/types/listing';
+import { type ListingFloorDocument, type StoredListing } from '@/features/listings/types/listing';
 import { negotiationRepository } from '@/features/negotiation/repository/negotiation';
 import { type StoredNegotiation } from '@/features/negotiation/types/negotiation-record';
 import { sendDealMessageService } from '@/features/telegram/service/send-deal-message.service';
@@ -40,7 +40,7 @@ describe('sendDealService: the last check before the seller', () => {
     vi.clearAllMocks();
     vi.mocked(negotiationRepository.findOrStart).mockResolvedValue(negotiation);
     vi.mocked(listingRepository.findById).mockResolvedValue(listing);
-    vi.mocked(listingFloorRepository.findFloor).mockResolvedValue(9_000);
+    vi.mocked(listingFloorRepository.find).mockResolvedValue({ floorPrice: 9_000 } as ListingFloorDocument);
   });
 
   it.each([
@@ -64,6 +64,23 @@ describe('sendDealService: the last check before the seller', () => {
     expect((await send({ kind: 'trade', price: 2_000, trade: trade(7_000, 2_000) })).data).toEqual({ result: 'sent' });
   });
 
+  it('judges a buyer by the minimum they started with, and tells the seller so', async () => {
+    const terms = [
+      { id: 'original', askingPrice: 10_000, floorPrice: 9_000, currency: 'USD' as const },
+      { id: 't1', askingPrice: 11_000, floorPrice: 10_500, currency: 'USD' as const },
+    ];
+    vi.mocked(listingFloorRepository.find).mockResolvedValue({ terms } as ListingFloorDocument);
+    vi.mocked(listingRepository.findById).mockResolvedValue({ ...listing, askingPrice: 11_000, termsId: 't1' });
+
+    expect((await send({ price: 9_000 })).data).toEqual({ result: 'sent' });
+    expect(vi.mocked(sendDealMessageService).mock.lastCall?.[0].deal).toMatchObject({ askingPrice: 10_000, earlierTerms: true });
+
+    vi.mocked(negotiationRepository.findOrStart).mockResolvedValue({ ...negotiation, termsId: 't1' });
+    expect((await send({ price: 10_499 })).data).toEqual({ result: 'refused' });
+    expect((await send({ price: 10_500 })).data).toEqual({ result: 'sent' });
+    expect(vi.mocked(sendDealMessageService).mock.lastCall?.[0].deal).toMatchObject({ askingPrice: 11_000, earlierTerms: false });
+  });
+
   it.each(['paused', 'sold'] as const)('sends nothing for a car that was %s while the agent was answering', async (status) => {
     vi.mocked(listingRepository.findById).mockResolvedValue({ ...listing, status });
 
@@ -75,7 +92,7 @@ describe('sendDealService: the last check before the seller', () => {
     vi.mocked(listingRepository.findById).mockResolvedValueOnce(null);
     expect((await send({})).data).toEqual({ result: 'not_for_sale' });
 
-    vi.mocked(listingFloorRepository.findFloor).mockResolvedValue(null);
+    vi.mocked(listingFloorRepository.find).mockResolvedValue(null);
     await expect(send({})).rejects.toThrow('has no floor');
     expect(sendDealMessageService).not.toHaveBeenCalled();
   });

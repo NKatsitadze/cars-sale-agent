@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 const create = vi.hoisted(() => vi.fn());
 vi.mock('@/shared/lib/anthropic', () => ({ anthropic: { get: () => ({ messages: { create } }) } }));
 vi.mock('@/features/chat/repository/conversation', () => ({ conversationRepository: { append: vi.fn(), requestVerification: vi.fn() } }));
-vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { findFloor: vi.fn(async () => 9_000) } }));
+vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { find: vi.fn(async () => ({ floorPrice: 9_000 })) } }));
 vi.mock('@/features/negotiation/repository/negotiation', async () => {
   const { startNegotiation } = await import('@/features/negotiation/utils/start-negotiation');
   let state = startNegotiation(10_000);
@@ -43,7 +43,7 @@ describe('agentTurnService with the real tools: the floor never reaches the mode
         : { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Noted.' }] };
     });
 
-    for (const amount of offers) await agentTurnService({ listing, conversation, text: `I offer ${amount}`, now: new Date() });
+    for (const amount of offers) await agentTurnService({ listing, conversation, text: `I offer ${amount}`, now: new Date(), update: null });
 
     const everything = sent.join('\n');
     expect(everything).toContain('price_holds');

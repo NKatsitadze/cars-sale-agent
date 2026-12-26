@@ -42,6 +42,10 @@ unanswered link pauses itself; chats and buyers' numbers are deleted 30 days aft
 - **One last check before the seller.** Whatever happened in the chat, the service that messages the seller reads the car
   and the minimum again and stops anything below it. Trades count too: the buyer's own value for the item plus their cash
   must reach the minimum. An amount in another currency is never counted as if it were the car's.
+- **An edit never moves a price under a buyer.** A seller can edit a published car at the same link. The price, minimum and
+  currency are versioned: a buyer who already negotiates keeps the ones they started with, unless the public price drops
+  below what they are being asked (they start again at the new one). Everything else applies at once, and the agent is told
+  what changed, so a new flaw is accepted before a deal. 3,000 random negotiations with edits in between check this.
 - **The agent never mentions other buyers** (no pressure, real or invented), never shares the seller's details, never
   asks for payment, and says it is an AI.
 
@@ -119,5 +123,4 @@ e2e/            Playwright tests
 ## Limits
 
 - Cars only, and one seller account per Telegram account; no marketplace or search.
-- Editing a published car isn't built yet (a seller can pause, mark sold or delete it).
 - Trade offers are checked by rules and a model, but the seller still judges the car's value at the viewing.

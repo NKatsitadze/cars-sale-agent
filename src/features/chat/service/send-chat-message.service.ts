@@ -4,6 +4,7 @@ import { MAX_BUYER_MESSAGES } from '@/features/chat/constants/chat';
 import { chatLimitRepository } from '@/features/chat/repository/chat-limit';
 import { conversationRepository } from '@/features/chat/repository/conversation';
 import { agentTurnService } from '@/features/chat/service/agent-turn.service';
+import { refreshFactsService } from '@/features/chat/service/refresh-facts.service';
 import { type ChatResponse, type SendChatMessageServiceParams } from '@/features/chat/types/chat';
 import { buildFactSheet } from '@/features/chat/utils/build-fact-sheet';
 import { toChatView } from '@/features/chat/utils/to-chat-view';
@@ -26,7 +27,9 @@ export async function sendChatMessageService({ slug, deviceId, ip, text }: SendC
   if (!(await chatLimitRepository.lock(conversation._id))) return refuse('BUSY', 409);
 
   try {
-    await agentTurnService({ listing, conversation, text, now: new Date() });
+    const { data, status } = await refreshFactsService({ listing, conversation });
+    if ('error' in data) return { data, status };
+    await agentTurnService({ listing, conversation, text, now: new Date(), update: data.update });
   } finally {
     await chatLimitRepository.unlock(conversation._id);
   }

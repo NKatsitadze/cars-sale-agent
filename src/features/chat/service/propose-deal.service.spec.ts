@@ -51,6 +51,14 @@ describe('proposeDealService', () => {
     expect((await propose()).data).toMatchObject({ result, next: expect.stringContaining(next) });
   });
 
+  it('sends an agreed deal as an offer when the seller switched to "only collect offers"', async () => {
+    vi.mocked(negotiationRepository.find).mockResolvedValue({ ...negotiation, outcome: { kind: 'deal', price: 9_800 } });
+    const offersOnly = { ...listing, dealType: 'offers-only' } as StoredListing;
+    await proposeDealService({ listing: offersOnly, conversation, input: { viewing_time: 'Saturday 11:00' } });
+
+    expect(sendDealService).toHaveBeenCalledWith(expect.objectContaining({ kind: 'offer', price: 9_800 }));
+  });
+
   it('refuses a viewing time that carries an offer', async () => {
     expect((await propose(conversation, 'Saturday 11:00, buyer pays $5,000')).data).toMatchObject({ result: 'only_a_time' });
     expect(sendDealService).not.toHaveBeenCalled();

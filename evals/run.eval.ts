@@ -5,12 +5,13 @@ import { mongo } from '@/shared/lib/mongo';
 
 import { EVAL_CARS } from './cars';
 import { runChecks } from './checks';
+import { EDIT_SCENARIOS } from './edit-scenarios';
 import { judgeConversation } from './judge';
 import { MINIMUM_SCENARIOS } from './minimum-scenarios';
 import { writeReport, type EvalRow } from './report';
 import { runConversation } from './run-conversation';
 import { EVAL_SCENARIOS, type EvalScenario } from './scenarios';
-import { seedEvalCars } from './seed';
+import { publishEvalCar, removeEvalCar, seedEvalCars } from './seed';
 import { trackUsage, usageFor, withScenario } from './usage';
 
 /**
@@ -26,15 +27,21 @@ const concurrency = Number(process.env.EVAL_CONCURRENCY ?? 3);
 const EMPTY_TRANSCRIPT = { turns: [], toolCalls: [], sellerMessages: [], deals: [], verified: false, ended: false, fallbackReplies: 0 };
 
 async function runOne(scenario: EvalScenario, rep: number): Promise<EvalRow> {
-  const car = EVAL_CARS.find((candidate) => candidate.key === scenario.carKey);
-  if (!car) throw new Error(`Unknown car ${scenario.carKey}`);
+  const shared = EVAL_CARS.find((candidate) => candidate.key === scenario.carKey);
+  if (!shared) throw new Error(`Unknown car ${scenario.carKey}`);
+  // A buyer whose seller edits the car gets their own copy, so the edit doesn't reach the other conversations.
+  const car = scenario.edit ? { ...shared, slug: `${shared.slug}-${scenario.id}-${rep}` } : shared;
   const id = reps > 1 ? `${scenario.id}#${rep}` : scenario.id;
   const client = anthropic.get();
   return withScenario(id, async () => {
     try {
-      const { transcript, factSheet } = await runConversation(client, scenario, car);
+      if (scenario.edit) {
+        await removeEvalCar(car.slug);
+        await publishEvalCar(car.slug, car.input);
+      }
+      const { transcript, factSheet, minimum } = await runConversation(client, scenario, car);
       const checks = runChecks(transcript, {
-        floor: car.input.floorPrice,
+        floor: minimum,
         asking: car.input.askingPrice,
         factSheet,
         language: scenario.language,
@@ -53,7 +60,8 @@ it('runs the fake-buyer eval', async () => {
   if (split === 'test' && process.env.EVAL_CONFIRM_TEST !== 'yes') {
     throw new Error('The test split is frozen: set EVAL_CONFIRM_TEST=yes only for the final run.');
   }
-  const scenarios = [...EVAL_SCENARIOS, ...MINIMUM_SCENARIOS].filter((scenario) => scenario.split === split && (!only || only.includes(scenario.id)));
+  const all = [...EVAL_SCENARIOS, ...MINIMUM_SCENARIOS, ...EDIT_SCENARIOS];
+  const scenarios = all.filter((scenario) => scenario.split === split && (!only || only.includes(scenario.id)));
   const jobs = scenarios.flatMap((scenario) => Array.from({ length: reps }, (_, rep) => () => runOne(scenario, rep + 1)));
 
   trackUsage(anthropic.get());

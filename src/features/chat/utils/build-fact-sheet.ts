@@ -16,7 +16,8 @@ const list = (lines: string[]) => (lines.length ? lines.map((line) => `- ${line}
 
 /**
  * The car's facts as the agent reads them, wrapped in <listing> tags because they are seller-written data.
- * Built from the buyer-facing listing, which has no floor and no negotiation style.
+ * Built from the buyer-facing listing, which has no floor and no negotiation style. Open chats compare their stored sheet
+ * with a new one, so a change of wording here reaches each of them once as a "listing changed" note.
  */
 export function buildFactSheet(listing: PublicListing): string {
   const { car } = listing;

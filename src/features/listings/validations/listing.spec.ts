@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CreateListingInputSchema, type CreateListingInputType } from './listing';
+import { CreateListingInputSchema, type CreateListingInputType, UpdateListingInputSchema } from './listing';
 
 const VALID: CreateListingInputType = {
   car: { make: 'Toyota', model: 'Prius', year: 2015, mileageKm: 180_000, fuel: 'hybrid', gearbox: 'automatic', engine: '1.8', bodyType: '', color: 'white' },
@@ -45,5 +45,24 @@ describe('CreateListingInputSchema', () => {
   it('rejects a car year before 1950 or after next year', () => {
     expect(issues({ ...VALID, car: { ...VALID.car, year: 1949 } })).toHaveLength(1);
     expect(issues({ ...VALID, car: { ...VALID.car, year: new Date().getFullYear() + 2 } })).toHaveLength(1);
+  });
+});
+
+describe('UpdateListingInputSchema', () => {
+  const edit = { ...VALID, revision: 0 };
+
+  it('keeps the revision and the buyer question a fact answers, up to a full question as the topic', () => {
+    const question = 'Q'.repeat(120);
+    const parsed = UpdateListingInputSchema.parse({ ...edit, facts: [{ topic: question, detail: 'Yes', question }, { topic: 'Tyres', detail: 'New' }] });
+
+    expect(parsed).toMatchObject({ revision: 0, facts: [{ topic: question, question }, { topic: 'Tyres' }] });
+    expect(CreateListingInputSchema.parse({ ...VALID, facts: [{ topic: 'a', detail: 'b', question }] }).facts).toEqual([{ topic: 'a', detail: 'b' }]);
+  });
+
+  it('checks the minimum like publishing does, and needs a revision', () => {
+    const messages = (input: unknown) => (UpdateListingInputSchema.safeParse(input).error?.issues ?? []).map((issue) => issue.path.join('.'));
+
+    expect(messages({ ...edit, floorPrice: 10_001 })).toEqual(['floorPrice']);
+    expect(messages(VALID)).toEqual(['revision']);
   });
 });

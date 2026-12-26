@@ -6,14 +6,15 @@ vi.mock('@/features/chat/service/review-trade.service', () => ({ reviewTradeServ
 vi.mock('@/features/deals/repository/deal', () => ({ dealRepository: { findById: vi.fn() } }));
 vi.mock('@/features/deals/service/send-deal.service', () => ({ sendDealService: vi.fn() }));
 vi.mock('@/features/negotiation/repository/negotiation', () => ({ negotiationRepository: { findOrStart: vi.fn(), countRefusedTrade: vi.fn() } }));
-vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { findFloor: vi.fn(async () => 9_000) } }));
+vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { find: vi.fn(async () => ({ floorPrice: 9_000 })) } }));
 
 import { conversationRepository } from '@/features/chat/repository/conversation';
 import { reviewTradeService } from '@/features/chat/service/review-trade.service';
 import { type StoredConversation } from '@/features/chat/types/chat';
 import { type SubmitTradeInputType } from '@/features/chat/validations/agent-tools';
 import { sendDealService } from '@/features/deals/service/send-deal.service';
-import { type StoredListing } from '@/features/listings/types/listing';
+import { listingFloorRepository } from '@/features/listings/repository/listing-floor';
+import { type ListingFloorDocument, type StoredListing } from '@/features/listings/types/listing';
 import { negotiationRepository } from '@/features/negotiation/repository/negotiation';
 import { type StoredNegotiation } from '@/features/negotiation/types/negotiation-record';
 
@@ -76,6 +77,22 @@ describe('submitTradeService', () => {
 
   it('sends a trade that reaches the minimum exactly', async () => {
     expect((await submit(conversation, listing, { item_value: 7_000 })).data).toMatchObject({ result: 'sent' });
+  });
+
+  it("checks an earlier buyer's trade against the price and minimum they started with", async () => {
+    const terms = [
+      { id: 'original', askingPrice: 10_000, floorPrice: 9_000, currency: 'USD' as const },
+      { id: 't1', askingPrice: 12_000, floorPrice: 11_500, currency: 'USD' as const },
+    ];
+    const raised = { ...listing, askingPrice: 12_000, termsId: 't1' };
+    vi.mocked(listingFloorRepository.find).mockResolvedValue({ terms } as ListingFloorDocument);
+
+    expect((await submit(conversation, raised)).data).toMatchObject({ result: 'sent' });
+    expect(vi.mocked(reviewTradeService).mock.lastCall?.[0]).toMatchObject({ askingPrice: 10_000 });
+
+    vi.mocked(negotiationRepository.findOrStart).mockResolvedValue({ ...negotiation, termsId: 't1' });
+    expect((await submit(conversation, raised)).data).toMatchObject({ result: 'not_worth_sending' });
+    vi.mocked(listingFloorRepository.find).mockResolvedValue({ floorPrice: 9_000 } as ListingFloorDocument);
   });
 
   it('takes no more trades from a buyer after three refused ones', async () => {

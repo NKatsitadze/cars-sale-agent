@@ -32,6 +32,11 @@ export const unansweredQuestionRepository = {
     return Object.fromEntries(rows.map((row) => [row._id.toHexString(), row.count]));
   },
 
+  /** The seller answered these: every buyer's copy of the same question goes. */
+  async deleteAnswered(listingId: ObjectId, answered: string[]): Promise<void> {
+    await (await questions()).deleteMany({ listingId, question: { $in: answered } });
+  },
+
   async deleteForListing(listingId: ObjectId): Promise<void> {
     await (await questions()).deleteMany({ listingId });
   },

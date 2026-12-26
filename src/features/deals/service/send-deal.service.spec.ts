@@ -6,7 +6,7 @@ vi.mock('@/features/deals/repository/deal', () => ({ dealRepository: { create: v
 vi.mock('@/features/auth/repository/user', () => ({ userRepository: { findById: vi.fn() } }));
 vi.mock('@/features/negotiation/repository/negotiation', () => ({ negotiationRepository: { findOrStart: vi.fn(), claimDeal: vi.fn(), releaseDeal: vi.fn(), close: vi.fn() } }));
 vi.mock('@/features/listings/repository/listing', () => ({ listingRepository: { findById: vi.fn() } }));
-vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { findFloor: vi.fn() } }));
+vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { find: vi.fn() } }));
 vi.mock('@/features/telegram/service/send-deal-message.service', () => ({ sendDealMessageService: vi.fn() }));
 vi.mock('@/shared/lib/sentry', () => ({ sendServerErrorToSentry: vi.fn() }));
 
@@ -17,7 +17,7 @@ import { type StoredConversation } from '@/features/chat/types/chat';
 import { dealRepository } from '@/features/deals/repository/deal';
 import { listingRepository } from '@/features/listings/repository/listing';
 import { listingFloorRepository } from '@/features/listings/repository/listing-floor';
-import { type StoredListing } from '@/features/listings/types/listing';
+import { type ListingFloorDocument, type StoredListing } from '@/features/listings/types/listing';
 import { type SendDealServiceParams } from '@/features/deals/types/deal';
 import { negotiationRepository } from '@/features/negotiation/repository/negotiation';
 import { type StoredNegotiation } from '@/features/negotiation/types/negotiation-record';
@@ -46,7 +46,7 @@ describe('sendDealService', () => {
     vi.mocked(dealRepository.create).mockResolvedValue(dealId);
     vi.mocked(sendDealMessageService).mockResolvedValue({ data: { messageId: 55 }, status: 200 });
     vi.mocked(listingRepository.findById).mockResolvedValue(listing);
-    vi.mocked(listingFloorRepository.findFloor).mockResolvedValue(9_000);
+    vi.mocked(listingFloorRepository.find).mockResolvedValue({ floorPrice: 9_000 } as ListingFloorDocument);
   });
 
   it('records the deal, sends it to the seller with the verified phone, and keeps the message id', async () => {

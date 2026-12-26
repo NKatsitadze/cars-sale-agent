@@ -2,7 +2,7 @@ import { ObjectId } from 'mongodb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/features/chat/repository/conversation', () => ({ conversationRepository: { requestVerification: vi.fn() } }));
-vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { findFloor: vi.fn() } }));
+vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { find: vi.fn() } }));
 vi.mock('@/features/deals/repository/deal', () => ({ dealRepository: { findById: vi.fn(async () => ({ status: 'in-progress' })) } }));
 vi.mock('@/features/negotiation/repository/negotiation', () => ({ negotiationRepository: { findOrStart: vi.fn(), save: vi.fn(async () => true) } }));
 
@@ -10,7 +10,7 @@ import { conversationRepository } from '@/features/chat/repository/conversation'
 import { type StoredConversation } from '@/features/chat/types/chat';
 import { type MakeOfferInputType } from '@/features/chat/validations/agent-tools';
 import { listingFloorRepository } from '@/features/listings/repository/listing-floor';
-import { type StoredListing } from '@/features/listings/types/listing';
+import { type ListingFloorDocument, type StoredListing } from '@/features/listings/types/listing';
 import { negotiationRepository } from '@/features/negotiation/repository/negotiation';
 import { type StoredNegotiation } from '@/features/negotiation/types/negotiation-record';
 import { startNegotiation } from '@/features/negotiation/utils/start-negotiation';
@@ -28,7 +28,7 @@ const offer = (amount: number, conversation = verified, car = listing, currency:
 describe('makeOfferService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(listingFloorRepository.findFloor).mockResolvedValue(9_000);
+    vi.mocked(listingFloorRepository.find).mockResolvedValue({ floorPrice: 9_000 } as ListingFloorDocument);
     vi.mocked(negotiationRepository.findOrStart).mockResolvedValue(negotiation());
   });
 
@@ -45,7 +45,7 @@ describe('makeOfferService', () => {
 
     expect(status).toBe(200);
     expect(data).toMatchObject({ result: 'price_holds', price: '10,000 USD', offers_left: 2 });
-    expect(negotiationRepository.findOrStart).toHaveBeenCalledWith(listing._id, buyer.phone, 10_000);
+    expect(negotiationRepository.findOrStart).toHaveBeenCalledWith(listing, buyer.phone);
     expect(vi.mocked(negotiationRepository.save).mock.lastCall?.slice(1)).toEqual([
       { currentPrice: 10_000, lastBuyerOffer: 8_000, offersMade: 1, status: 'open' }, null,
     ]);
@@ -101,6 +101,34 @@ describe('makeOfferService', () => {
     expect((await offer(10_000)).data).toMatchObject({ result: 'try_again' });
   });
 
+  it('keeps the old price and minimum for a buyer who started before the seller raised them', async () => {
+    const raised = { ...listing, askingPrice: 11_000, termsId: 't1' };
+    const terms = [
+      { id: 'original', askingPrice: 10_000, floorPrice: 9_000, currency: 'USD' as const },
+      { id: 't1', askingPrice: 11_000, floorPrice: 10_500, currency: 'USD' as const },
+    ];
+    vi.mocked(listingFloorRepository.find).mockResolvedValue({ terms } as ListingFloorDocument);
+
+    expect((await offer(10_000, verified, raised)).data).toMatchObject({ result: 'agreed', price: '10,000 USD' });
+
+    vi.mocked(negotiationRepository.findOrStart).mockResolvedValue(negotiation({ termsId: 't1', state: startNegotiation(11_000) }));
+    expect((await offer(10_000, verified, raised)).data).toMatchObject({ result: 'counter', price: '10,800 USD' });
+  });
+
+  it('turns an agreed price into an offer once the seller only collects offers', async () => {
+    vi.mocked(negotiationRepository.findOrStart).mockResolvedValue(negotiation({ outcome: { kind: 'deal', price: 9_800 } }));
+
+    expect((await offer(9_800, verified, { ...listing, dealType: 'offers-only' })).data).toMatchObject({ result: 'offer_to_pass_on', price: '9,800 USD' });
+  });
+
+  it('counts nothing while the currency is changing under the chat', async () => {
+    const terms = [{ id: 'original', askingPrice: 10_000, floorPrice: 9_000, currency: 'USD' as const }, { id: 't1', askingPrice: 27_000, floorPrice: 25_000, currency: 'GEL' as const }];
+    vi.mocked(listingFloorRepository.find).mockResolvedValue({ terms } as ListingFloorDocument);
+
+    expect((await offer(9_500, verified, { ...listing, askingPrice: 27_000, currency: 'GEL', termsId: 't1' })).data).toMatchObject({ result: 'try_again' });
+    expect(negotiationRepository.save).not.toHaveBeenCalled();
+  });
+
   it('never puts the floor in what the agent reads', async () => {
     const outputs = await Promise.all([5_000, 8_999, 9_000, 9_400].map((amount) => offer(amount)));
 
@@ -108,7 +136,7 @@ describe('makeOfferService', () => {
   });
 
   it('fails loudly if a car somehow has no floor', async () => {
-    vi.mocked(listingFloorRepository.findFloor).mockResolvedValue(null);
+    vi.mocked(listingFloorRepository.find).mockResolvedValue(null);
 
     await expect(offer(9_000)).rejects.toThrow('has no floor');
   });

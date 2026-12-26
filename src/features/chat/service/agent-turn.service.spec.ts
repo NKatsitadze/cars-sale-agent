@@ -21,7 +21,7 @@ const now = new Date('2026-12-22T10:00:00Z');
 const text = (value: string) => ({ type: 'text', text: value });
 const toolUse = (id: string, name: string, input: unknown) => ({ type: 'tool_use', id, name, input });
 const reply = (stopReason: string, content: unknown[]) => ({ stop_reason: stopReason, content });
-const turn = () => agentTurnService({ listing, conversation, text: 'Would you take 8000?', now });
+const turn = () => agentTurnService({ listing, conversation, text: 'Would you take 8000?', now, update: null });
 const appended = () => vi.mocked(conversationRepository.append).mock.calls.map(([, messages, options]) => ({ messages, options }));
 let sent: string[] = [];
 
@@ -74,10 +74,30 @@ describe('agentTurnService', () => {
   });
 
   it('adds a note for the model after the automatic "verified" message, so it keeps the buyer\'s language', async () => {
-    await agentTurnService({ listing, conversation, text: VERIFIED_NOTE, now });
+    await agentTurnService({ listing, conversation, text: VERIFIED_NOTE, now, update: null });
 
     const buyerTurn = appended()[0]?.messages[0] as { content: Array<{ text: string }> };
     expect(buyerTurn.content.map((block) => block.text)).toEqual([expect.stringContaining('Message sent on'), VERIFIED_NOTE, VERIFIED_NOTE_CONTEXT]);
+  });
+
+  it('answers from the new facts after the seller edited the car, with a note in the history saying what changed', async () => {
+    const update = { factSheet: '<listing>Car: Toyota Prius 2016</listing>', note: '(Changed: the car name.)', flawsChanged: false };
+    await agentTurnService({ listing, conversation, text: 'Which year?', now, update });
+
+    const [buyerTurn] = appended();
+    expect(buyerTurn?.options).toEqual({ fromBuyer: true, factSheet: update.factSheet });
+    expect(buyerTurn?.messages[0]).toMatchObject({ content: [{}, text('Which year?'), text(update.note)] });
+    expect(sent[0]).toContain('Toyota Prius 2016');
+    expect(sent[0]).not.toContain('Toyota Prius 2015');
+  });
+
+  it.each(['propose_deal', 'submit_trade'])('sends nothing with %s in the turn where the flaws changed: the buyer has not seen them', async (name) => {
+    create.mockImplementationOnce(async () => reply('tool_use', [toolUse('t1', name, {}), toolUse('t2', 'make_offer', { amount: 8000 })]));
+    vi.mocked(runAgentToolService).mockResolvedValue({ data: { result: 'price_holds' }, status: 200 });
+    await agentTurnService({ listing, conversation, text: 'Saturday 12:00', now, update: { factSheet: 'new', note: 'n', flawsChanged: true } });
+
+    expect(vi.mocked(runAgentToolService).mock.calls.map(([call]) => call.name)).toEqual(['make_offer']);
+    expect(JSON.stringify(appended()[1]?.messages)).toContain('flaws_changed');
   });
 
   it('marks a tool error as an error result', async () => {

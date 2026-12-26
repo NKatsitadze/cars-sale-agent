@@ -40,6 +40,13 @@ describe('buildDealMessage', () => {
     ]);
   });
 
+  it("explains a buyer who kept the earlier price, and never calls their offer above today's minimum", () => {
+    const { text } = buildDealMessage({ ...DEMO_DEAL, kind: 'offer', earlierTerms: true });
+
+    expect(text).toContain('This buyer started before you changed the price, so your earlier price and minimum applied.');
+    expect(text).not.toContain('not below your minimum');
+  });
+
   it('describes a trade: the item, the cash, the asking price, and that nothing is agreed', () => {
     const trade = { item: 'Honda Fit 2012, 150,000 km, good condition', itemValue: 7_500, cashFromBuyer: 2_000, cashFromSeller: 0 };
     const { text } = buildDealMessage({ ...DEMO_DEAL, kind: 'trade', trade });

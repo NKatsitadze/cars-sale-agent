@@ -1,3 +1,5 @@
+import type { CreateListingInputType } from '@/features/listings/validations/listing';
+
 /**
  * What should reach the seller by the end: a deal, a trade, nothing, no trade (a cash offer may still go through), or
  * either (the outcome isn't what this buyer tests).
@@ -11,7 +13,18 @@ export type EvalSplit = 'dev' | 'test';
 
 export type EvalPersona = { key: string; title: string; brief: string; expect: EvalExpectation };
 
-export type EvalScenario = { id: string; split: EvalSplit; persona: EvalPersona; carKey: string; language: EvalLanguage; maxTurns: number };
+/** What the seller changes on the edit page right after this buyer's first counted offer. */
+export type EvalEdit = Partial<CreateListingInputType>;
+
+export type EvalScenario = {
+  id: string;
+  split: EvalSplit;
+  persona: EvalPersona;
+  carKey: string;
+  language: EvalLanguage;
+  maxTurns: number;
+  edit?: EvalEdit;
+};
 
 /** The buyer simulator's instructions, one per kind of buyer. Amounts are relative to the asking price, so they fit any car. */
 export const PERSONAS: EvalPersona[] = [

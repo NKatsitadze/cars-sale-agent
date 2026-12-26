@@ -1,4 +1,4 @@
-import { type BrowserContext } from '@playwright/test';
+import { expect, type BrowserContext, type Page } from '@playwright/test';
 import Redis from 'ioredis';
 import { SignJWT } from 'jose';
 import { MongoClient, ObjectId } from 'mongodb';
@@ -64,6 +64,40 @@ export async function seedListing(overrides: Record<string, unknown> = {}): Prom
     });
     await db.collection('listing_floors').insertOne({ listingId: insertedId, floorPrice: 9_000, updatedAt: now });
     return slug;
+  } finally {
+    await mongo.close();
+  }
+}
+
+/** Publishes a minimal car by hand and returns its buyer link path (/s/<slug>). */
+export async function publishCar(page: Page): Promise<string> {
+  await page.goto('/sell');
+  await page.getByRole('button', { name: 'Fill in by hand instead' }).click();
+  await page.getByLabel('Make').fill('Honda');
+  await page.getByLabel('Model').fill('Fit');
+  await page.getByLabel('Year').fill('2013');
+  await page.getByLabel('Mileage (km)').fill('140000');
+  for (const [label, option] of [['Fuel', 'Petrol'], ['Gearbox', 'Automatic']] as const) {
+    await page.getByLabel(label).click();
+    await page.getByRole('option', { name: option, exact: true }).click();
+  }
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByLabel('Asking price').fill('6000');
+  await page.getByLabel('Your lowest acceptable price').fill('5500');
+  await page.getByLabel('Area for viewings').fill('Saburtalo');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Publish and get my link' }).click();
+  await expect(page).toHaveURL(/\/dashboard\/listings\/[a-f0-9]{24}\?published=1$/);
+  return new URL(await page.getByLabel('Buyer link').inputValue()).pathname;
+}
+
+/** What the agent logs when a listing doesn't answer a buyer's question. */
+export async function seedUnansweredQuestions(buyerPath: string, asked: string[]): Promise<void> {
+  const mongo = new MongoClient(requireEnv('MONGO_URL'));
+  try {
+    const db = mongo.db(requireEnv('MONGO_DB_NAME'));
+    const listing = await db.collection('listings').findOne({ slug: buyerPath.split('/').at(-1) });
+    await db.collection('unanswered_questions').insertMany(asked.map((question) => ({ listingId: listing?._id, question, createdAt: new Date() })));
   } finally {
     await mongo.close();
   }

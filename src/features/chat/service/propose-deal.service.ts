@@ -9,6 +9,7 @@ import { DEAL_EXPIRY_HOURS } from '@/features/deals/constants/deals';
 import { dealRepository } from '@/features/deals/repository/deal';
 import { sendDealService } from '@/features/deals/service/send-deal.service';
 import { negotiationRepository } from '@/features/negotiation/repository/negotiation';
+import { outcomeKind } from '@/features/negotiation/utils/outcome-kind';
 import { type ServiceResult } from '@/shared/types/common';
 
 const ok = (output: AgentToolOutput) => ({ data: output, status: 200 });
@@ -47,7 +48,8 @@ export async function proposeDealService({
   const wrongTime = checkViewingTime(input.viewing_time);
   if (wrongTime) return ok(wrongTime);
 
-  const { kind, price } = negotiation.outcome;
+  const { price } = negotiation.outcome;
+  const kind = outcomeKind(negotiation.outcome, listing.dealType);
   const { data } = await sendDealService({ listing, conversation, kind, price, viewingTime: input.viewing_time, trade: null });
   if ('error' in data) return { data, status: 500 };
   return ok({ result: data.result, next: RESULTS[data.result] });

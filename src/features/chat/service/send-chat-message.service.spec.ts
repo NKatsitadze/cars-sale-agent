@@ -5,11 +5,13 @@ vi.mock('@/features/listings/repository/listing', () => ({ listingRepository: { 
 vi.mock('@/features/chat/repository/chat-limit', () => ({ chatLimitRepository: { isOverLimit: vi.fn(), lock: vi.fn(), unlock: vi.fn() } }));
 vi.mock('@/features/chat/repository/conversation', () => ({ conversationRepository: { findOrCreate: vi.fn(), findById: vi.fn() } }));
 vi.mock('@/features/chat/service/agent-turn.service', () => ({ agentTurnService: vi.fn() }));
+vi.mock('@/features/chat/service/refresh-facts.service', () => ({ refreshFactsService: vi.fn() }));
 vi.mock('@/features/chat/utils/build-fact-sheet', () => ({ buildFactSheet: () => '<listing>facts</listing>' }));
 
 import { chatLimitRepository } from '@/features/chat/repository/chat-limit';
 import { conversationRepository } from '@/features/chat/repository/conversation';
 import { agentTurnService } from '@/features/chat/service/agent-turn.service';
+import { refreshFactsService } from '@/features/chat/service/refresh-facts.service';
 import { type StoredConversation } from '@/features/chat/types/chat';
 import { listingRepository } from '@/features/listings/repository/listing';
 import { type StoredListing } from '@/features/listings/types/listing';
@@ -30,6 +32,7 @@ describe('sendChatMessageService', () => {
     vi.mocked(chatLimitRepository.lock).mockResolvedValue(true);
     vi.mocked(conversationRepository.findOrCreate).mockResolvedValue(conversation);
     vi.mocked(conversationRepository.findById).mockResolvedValue(conversation);
+    vi.mocked(refreshFactsService).mockResolvedValue({ data: { update: null }, status: 200 });
   });
 
   it("runs one agent turn on this device's chat, then returns the saved chat", async () => {
@@ -38,7 +41,7 @@ describe('sendChatMessageService', () => {
     expect(status).toBe(200);
     expect(data).toEqual({ chat: { messages: [], verified: false, verificationRequested: false, dealStatus: null, ended: false } });
     expect(conversationRepository.findOrCreate).toHaveBeenCalledWith(listing._id, 'd1', '<listing>facts</listing>');
-    expect(agentTurnService).toHaveBeenCalledWith({ listing, conversation, text: 'Is it automatic?', now: expect.any(Date) });
+    expect(agentTurnService).toHaveBeenCalledWith({ listing, conversation, text: 'Is it automatic?', now: expect.any(Date), update: null });
     expect(chatLimitRepository.isOverLimit).toHaveBeenCalledWith('d1', '1.2.3.4');
     expect(chatLimitRepository.unlock).toHaveBeenCalledWith(conversation._id);
   });
@@ -61,6 +64,15 @@ describe('sendChatMessageService', () => {
 
     expect(await send()).toEqual({ data: { error }, status });
     expect(agentTurnService).not.toHaveBeenCalled();
+  });
+
+  it('hands the agent what the seller changed since this chat started', async () => {
+    const update = { factSheet: '<listing>new</listing>', note: '(Changed: the asking price.)', flawsChanged: false };
+    vi.mocked(refreshFactsService).mockResolvedValue({ data: { update }, status: 200 });
+    await send();
+
+    expect(refreshFactsService).toHaveBeenCalledWith({ listing, conversation });
+    expect(agentTurnService).toHaveBeenCalledWith(expect.objectContaining({ update }));
   });
 
   it('frees the chat even when the turn fails', async () => {

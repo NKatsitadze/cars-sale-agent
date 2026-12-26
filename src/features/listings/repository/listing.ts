@@ -38,6 +38,19 @@ export const listingRepository = {
     await (await listings()).updateOne({ _id: listingId }, { $set: { status, checkInSentAt: null, updatedAt: now, ...confirmed } });
   },
 
+  /**
+   * Saves an edit in one step, only if the car is still at `revision` and not sold (false otherwise). The status stays as it
+   * is, and saving counts as the seller confirming the facts.
+   */
+  async update(listingId: ObjectId, sellerId: ObjectId, revision: number, fields: Partial<ListingDocument>): Promise<boolean> {
+    const now = new Date();
+    const { matchedCount } = await (await listings()).updateOne(
+      { _id: listingId, sellerId, status: { $ne: 'sold' }, revision: revision || { $exists: false } },
+      { $set: { ...fields, revision: revision + 1, confirmedAt: now, checkInSentAt: null, updatedAt: now } },
+    );
+    return matchedCount === 1;
+  },
+
   /** "Still for sale": the facts are confirmed again (buyers see the new date) and the check-in is answered. */
   async confirm(listingId: ObjectId): Promise<void> {
     const now = new Date();

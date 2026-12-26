@@ -7,16 +7,16 @@ import { dealRepository } from '@/features/deals/repository/deal';
 import { type SendDealResult, type SendDealServiceParams } from '@/features/deals/types/deal';
 import { tradeWorth } from '@/features/deals/utils/trade-worth';
 import { listingRepository } from '@/features/listings/repository/listing';
-import { listingFloorRepository } from '@/features/listings/repository/listing-floor';
 import { carTitle } from '@/features/listings/utils/car-title';
 import { negotiationRepository } from '@/features/negotiation/repository/negotiation';
+import { getBuyerTermsService } from '@/features/negotiation/service/get-buyer-terms.service';
 import { sendDealMessageService } from '@/features/telegram/service/send-deal-message.service';
 import { sendServerErrorToSentry } from '@/shared/lib/sentry';
 import { type ServiceResult } from '@/shared/types/common';
 
 /**
  * The only way to a seller, so the last check is here: the car must still be for sale, and the price (or a trade's worth)
- * must reach the seller's minimum, read again just before sending, whatever happened earlier in the chat.
+ * must reach the minimum that applies to this buyer, read again just before sending, whatever happened earlier in the chat.
  *
  * Records a deal, offer or trade and sends it to the seller in Telegram with the buyer's verified phone. One deal per
  * buyer and car, across all their devices (an atomic claim on their negotiation). If Telegram fails, everything is
@@ -35,13 +35,14 @@ export async function sendDealService({
   const seller = await userRepository.findById(listing.sellerId);
   if (!seller) throw new Error(`Seller of listing ${listing._id.toString()} not found`);
 
-  const negotiation = await negotiationRepository.findOrStart(listing._id, buyer.phone, listing.askingPrice);
+  const negotiation = await negotiationRepository.findOrStart(listing, buyer.phone);
   if (negotiation.dealId) return { data: { result: 'already_sent' }, status: 200 };
 
   const current = await listingRepository.findById(listing._id);
   if (current?.status !== 'active') return { data: { result: 'not_for_sale' }, status: 200 };
-  const floorPrice = await listingFloorRepository.findFloor(listing._id);
-  if (floorPrice === null) throw new Error(`Listing ${listing._id.toString()} has no floor`);
+  const { data: terms } = await getBuyerTermsService({ listing: current, negotiation });
+  if ('error' in terms) return { data: terms, status: 500 };
+  const { askingPrice, currency, floorPrice, earlier } = terms;
   if ((trade ? tradeWorth(trade) : price) < floorPrice) {
     await negotiationRepository.close(negotiation._id);
     sendServerErrorToSentry(new Error(`A ${kind} below the minimum was stopped (listing ${listing._id.toString()})`), { source: 'send-deal' });
@@ -52,7 +53,7 @@ export async function sendDealService({
   const acceptedFlaws = listing.flaws.map((flaw) => `${flaw.description} (${flaw.location})`);
   const dealId = await dealRepository.create({
     listingId: listing._id, sellerId: listing.sellerId, negotiationId: negotiation._id, conversationId: conversation._id,
-    kind, price, askingPrice: listing.askingPrice, currency: listing.currency, trade, acceptedFlaws, viewingTime,
+    kind, price, askingPrice, currency, trade, acceptedFlaws, viewingTime,
     buyer: { name: buyer.name, phone: buyer.phone, telegramChatId: buyer.telegramChatId }, status: 'sent', sellerMessageId: null, closedAt: null,
     createdAt: now, updatedAt: now, expiresAt: new Date(now.getTime() + DEAL_EXPIRY_HOURS * 3_600_000),
   });
@@ -66,7 +67,7 @@ export async function sendDealService({
       chatId: seller.telegramChatId,
       deal: {
         dealId: dealId.toString(), kind, carTitle: carTitle(listing.car), buyerName: buyer.name || 'Buyer', buyerPhone: buyer.phone,
-        price, askingPrice: listing.askingPrice, currency: listing.currency, acceptedFlaws, viewingTime, trade,
+        price, askingPrice, currency, acceptedFlaws, viewingTime, trade, earlierTerms: earlier,
       },
     });
     if ('messageId' in data) await dealRepository.setSellerMessage(dealId, data.messageId);

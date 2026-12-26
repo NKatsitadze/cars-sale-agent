@@ -6,6 +6,8 @@ export const VIEWING_DAYS = ['every-day', 'weekdays', 'weekends'] as const;
 
 export const MAX_FLAWS = 30;
 export const MAX_FACTS = 30;
+/** Long enough for a buyer's question to become the topic of its answer. */
+export const MAX_TOPIC_CHARS = 120;
 export const MAX_HIGHLIGHTS = 15;
 export const MAX_VIEWING_SLOTS = 3;
 export const MAX_PRICE = 10_000_000;

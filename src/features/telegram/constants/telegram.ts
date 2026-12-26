@@ -30,4 +30,5 @@ export const DEMO_DEAL: DealMessageInput = {
   acceptedFlaws: ['Scratch about 10 cm on the rear bumper, left side', 'Small dent on the passenger door'],
   viewingTime: 'Saturday 15:00',
   trade: null,
+  earlierTerms: false,
 };

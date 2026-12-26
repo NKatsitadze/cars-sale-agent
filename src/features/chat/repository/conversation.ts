@@ -40,10 +40,15 @@ export const conversationRepository = {
     return stored;
   },
 
-  async append(conversationId: ObjectId, messages: MessageParam[], { fromBuyer }: { fromBuyer: boolean }): Promise<void> {
+  /** `factSheet` replaces the chat's facts in the same step as the message that carries the note about it. */
+  async append(conversationId: ObjectId, messages: MessageParam[], { fromBuyer, factSheet }: { fromBuyer: boolean; factSheet?: string }): Promise<void> {
     await (await conversations()).updateOne(
       { _id: conversationId },
-      { $push: { messages: { $each: messages } }, $inc: { buyerMessages: fromBuyer ? 1 : 0 }, $set: { lastActivityAt: new Date() } },
+      {
+        $push: { messages: { $each: messages } },
+        $inc: { buyerMessages: fromBuyer ? 1 : 0 },
+        $set: { lastActivityAt: new Date(), ...(factSheet && { factSheet }) },
+      },
     );
   },
 

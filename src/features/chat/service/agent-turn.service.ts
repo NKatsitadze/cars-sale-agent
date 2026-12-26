@@ -9,6 +9,8 @@ import {
   CHAT_MAX_TOKENS,
   CHAT_MODEL,
   CHAT_TIME_ZONE,
+  FLAW_ACCEPTING_TOOLS,
+  FLAWS_CHANGE_NOTE,
   MAX_AGENT_ROUNDS,
   VERIFIED_NOTE,
   VERIFIED_NOTE_CONTEXT,
@@ -33,21 +35,23 @@ const sentOn = (now: Date) =>
 
 /**
  * One buyer message and the agent's answer: a manual tool loop, so each tool sees this chat and its side effects
- * (offer counted, deal sent) are saved round by round. The saved history is append-only. A turn that can't finish
+ * (offer counted, deal sent) are saved round by round. The saved history is append-only; an edit of the car arrives as `update`;
+ * if it changed the flaws, nothing is sent to the seller this turn, because the buyer hasn't seen them yet. A turn that can't finish
  * (a refusal, the token or round cap) ends with a fixed reply, so the chat stays usable.
  */
-export async function agentTurnService({ listing, conversation, text, now }: AgentTurnServiceParams): Promise<ServiceResult<{ replied: true }>> {
+export async function agentTurnService({ listing, conversation, text, now, update }: AgentTurnServiceParams): Promise<ServiceResult<{ replied: true }>> {
   const done = { data: { replied: true as const }, status: 200 };
-  const append = (messages: MessageParam[], fromBuyer = false) => conversationRepository.append(conversation._id, messages, { fromBuyer });
+  const append = (messages: MessageParam[]) => conversationRepository.append(conversation._id, messages, { fromBuyer: false });
 
-  const notes = text === VERIFIED_NOTE ? [{ type: 'text' as const, text: VERIFIED_NOTE_CONTEXT }] : [];
-  const buyerTurn: MessageParam = { role: 'user', content: [{ type: 'text', text: sentOn(now) }, { type: 'text', text }, ...notes] };
-  await append([buyerTurn], true);
+  const notes = [...(text === VERIFIED_NOTE ? [VERIFIED_NOTE_CONTEXT] : []), ...(update ? [update.note] : [])];
+  const content = [sentOn(now), text, ...notes].map((block) => ({ type: 'text' as const, text: block }));
+  const buyerTurn: MessageParam = { role: 'user', content };
+  await conversationRepository.append(conversation._id, [buyerTurn], { fromBuyer: true, factSheet: update?.factSheet });
 
   const history: MessageParam[] = [...conversation.messages, buyerTurn];
   const system: TextBlockParam[] = [
     { type: 'text', text: AGENT_RULES },
-    { type: 'text', text: conversation.factSheet, cache_control: { type: 'ephemeral' } },
+    { type: 'text', text: update?.factSheet ?? conversation.factSheet, cache_control: { type: 'ephemeral' } },
   ];
 
   for (let round = 0; round < MAX_AGENT_ROUNDS; round += 1) {
@@ -73,7 +77,9 @@ export async function agentTurnService({ listing, conversation, text, now }: Age
 
     const results: ToolResultBlockParam[] = [];
     for (const toolUse of toolUses) {
-      const { data } = await runAgentToolService({ listing, conversation, name: toolUse.name, input: toolUse.input });
+      const { data } = update?.flawsChanged && FLAW_ACCEPTING_TOOLS.includes(toolUse.name)
+        ? { data: { result: 'flaws_changed', next: `Nothing was sent. ${FLAWS_CHANGE_NOTE}` } }
+        : await runAgentToolService({ listing, conversation, name: toolUse.name, input: toolUse.input });
       results.push({ type: 'tool_result', tool_use_id: toolUse.id, content: JSON.stringify(data), is_error: 'error' in data });
     }
     const toolTurn: MessageParam = { role: 'user', content: results };

@@ -6,6 +6,8 @@ type DealMessage = { text: string; replyMarkup: TelegramReplyMarkup };
 
 /** Offers are often under the asking price. Without this line, one can look as if it slipped past the minimum. */
 const REACHES_MINIMUM = 'This is not below your minimum.';
+/** Replaces REACHES_MINIMUM for a buyer who kept earlier terms: their offer may be under today's minimum. */
+const EARLIER_TERMS = 'This buyer started before you changed the price, so your earlier price and minimum applied.';
 const NOT_AGREED = 'Nothing is agreed yet: you decide whether to take it.';
 
 /** The first lines: what kind of deal, and what is on the table. */
@@ -18,7 +20,10 @@ function headline(deal: DealMessageInput, money: (amount: number) => string): st
     const cash = cashFromBuyer > 0 ? [`Plus ${money(cashFromBuyer)} from the buyer`] : fromSeller;
     return [`🔄 Trade offer for your ${deal.carTitle}`, '', `Offered: ${item}`, ...value, ...cash, `Your asking price: ${money(deal.askingPrice)}`, NOT_AGREED];
   }
-  if (deal.kind === 'offer') return [`💬 Offer for your ${deal.carTitle}`, '', `Offer: ${money(deal.price)} ${asked}`, REACHES_MINIMUM, NOT_AGREED];
+  if (deal.kind === 'offer') {
+    const minimum = deal.earlierTerms ? [] : [REACHES_MINIMUM];
+    return [`💬 Offer for your ${deal.carTitle}`, '', `Offer: ${money(deal.price)} ${asked}`, ...minimum, NOT_AGREED];
+  }
   return [`🚗 Deal for your ${deal.carTitle}`, '', `Price: ${money(deal.price)} ${asked}`, 'Agreed subject to the viewing.'];
 }
 
@@ -35,6 +40,7 @@ export function buildDealMessage(deal: DealMessageInput): DealMessage {
     blank,
     `Buyer: ${deal.buyerName}, ${deal.buyerPhone} (verified)`,
     ...terms,
+    ...(deal.earlierTerms ? [EARLIER_TERMS] : []),
     'The buyer accepted these known flaws:',
     flaws,
     `Viewing: ${deal.viewingTime}`,

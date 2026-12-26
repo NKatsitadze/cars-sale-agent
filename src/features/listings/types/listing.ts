@@ -1,6 +1,6 @@
 import { type ObjectId, type WithId } from 'mongodb';
 
-import { type CreateListingInputType } from '@/features/listings/validations/listing';
+import { type CreateListingInputType, type UpdateListingInputType } from '@/features/listings/validations/listing';
 import { type ListingDraftType } from '@/features/listings/validations/listing-draft';
 import { type NegotiationStyle } from '@/features/negotiation/types/negotiation';
 
@@ -23,17 +23,38 @@ export type ListingDocument = Omit<CreateListingInputType, 'floorPrice' | 'style
   confirmedAt: Date;
   /** When the "still for sale?" check-in went out, until the seller answers it. */
   checkInSentAt: Date | null;
+  /** The current price terms in `listing_floors`. Missing or null: the terms the car was published with. */
+  termsId?: string | null;
+  /** Counts saved edits, so an edit made from an old copy is refused. Missing: never edited. */
+  revision?: number;
   createdAt: Date;
   updatedAt: Date;
 };
 
 export type StoredListing = WithId<ListingDocument>;
 
-/** The seller's secret minimum, kept apart so no listing query can ever return it. */
-export type ListingFloorDocument = { listingId: ObjectId; sellerId: ObjectId; floorPrice: number; updatedAt: Date };
+/** What a buyer negotiates within. An edit adds a new version; buyers who already negotiate keep theirs. */
+export type ListingTerms = { askingPrice: number; floorPrice: number; currency: ListingDocument['currency'] };
+
+export type ListingTermsVersion = ListingTerms & { id: string };
+
+/**
+ * The seller's secret minimum, kept apart so no listing query can ever return it. A car that was never re-priced has only
+ * `floorPrice`; the first price change moves it into `terms` (the original version, then every newer one).
+ */
+export type ListingFloorDocument = {
+  listingId: ObjectId;
+  sellerId: ObjectId;
+  floorPrice?: number;
+  terms?: ListingTermsVersion[];
+  updatedAt: Date;
+};
 
 /** Client-safe listing: string ids, ISO dates, and never the floor. */
-export type Listing = Omit<ListingDocument, 'sellerId' | 'confirmedAt' | 'checkInSentAt' | 'createdAt' | 'updatedAt'> & {
+export type Listing = Omit<
+  ListingDocument,
+  'sellerId' | 'confirmedAt' | 'checkInSentAt' | 'termsId' | 'revision' | 'createdAt' | 'updatedAt'
+> & {
   id: string;
   confirmedAt: string;
   createdAt: string;
@@ -49,6 +70,11 @@ export type PublicListingServiceParams = { slug: string };
 export type CreateListingServiceParams = { sellerId: string; input: CreateListingInputType };
 
 export type SellerListingServiceParams = { sellerId: string; listingId: string };
+
+export type UpdateListingServiceParams = SellerListingServiceParams & { input: UpdateListingInputType };
+
+/** The edit page's form, for the owner only: the one response that carries the minimum. */
+export type ListingForEditResponse = { values: UpdateListingInputType; questions: string[] };
 
 export type ListListingsServiceParams = { sellerId: string };
 

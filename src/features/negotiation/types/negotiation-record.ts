@@ -1,5 +1,6 @@
 import { type ObjectId, type WithId } from 'mongodb';
 
+import { type ListingTerms, type StoredListing } from '@/features/listings/types/listing';
 import { type NegotiationState } from '@/features/negotiation/types/negotiation';
 
 /**
@@ -22,6 +23,8 @@ export type NegotiationDocument = {
   outcome: NegotiationOutcome | null;
   /** Set once, when the deal or offer is sent to the seller. */
   dealId: ObjectId | null;
+  /** The price terms this buyer started with. Missing or null: the terms the car was published with. */
+  termsId?: string | null;
   /** Trades refused so far (missing on older records and before the first one). */
   refusedTrades?: number;
   createdAt: Date;
@@ -29,3 +32,8 @@ export type NegotiationDocument = {
 };
 
 export type StoredNegotiation = WithId<NegotiationDocument>;
+
+/** One buyer's terms. `earlier`: the seller changed the price or minimum after this buyer started. */
+export type BuyerTerms = ListingTerms & { earlier: boolean };
+
+export type GetBuyerTermsServiceParams = { listing: StoredListing; negotiation: StoredNegotiation };

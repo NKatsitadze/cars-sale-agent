@@ -317,7 +317,11 @@ when there is a real deal (Telegram message with the buyer's verified phone, pri
 **Money and safety (never break these):**
 - **The floor price never reaches the model.** It is never in a prompt, a tool result, a client payload or a log. Only
   the callers of the negotiation engine and the last check before a seller is messaged (`send-deal.service.ts`) read it.
-  A spec checks the prompt builder output for it.
+  A spec checks the prompt builder output for it. The one exception to "client payload": the edit page of a published car,
+  for its signed-in owner only (`get-listing-for-edit.service.ts`).
+- **Every buyer is held to the terms they started with.** Price, minimum and currency are versions in `listing_floors`; read
+  them only through `getBuyerTermsService`, never from the listing, once a buyer negotiates. A missing version is an
+  error, never another version's minimum. Only `refreshFactsService` may start a buyer over (`must-restart.ts`).
 - **Nothing below the floor reaches a seller.** `sendDealService` is the only way to one, and it reads the car and the floor
   again just before sending: deals and offers by price, trades by the buyer's own value for the item plus the cash.
   Amounts keep the currency the buyer said, and text a buyer can get to the seller (viewing time, questions, trade item)

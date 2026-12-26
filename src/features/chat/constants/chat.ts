@@ -42,6 +42,15 @@ export const VERIFIED_NOTE_CONTEXT =
   "(Note from the page, not the buyer's words: the message above was sent automatically when the buyer verified their phone. " +
   "It says nothing about the buyer's language: keep replying in the language the buyer has been writing in.)";
 
+/** Added to the note about an edited listing (see describe-listing-changes) when these parts changed. */
+export const PRICE_CHANGE_NOTE =
+  'Earlier prices in this chat may no longer hold: go by the asking price above and by new make_offer results.';
+export const FLAWS_CHANGE_NOTE =
+  'Before propose_deal or submit_trade, tell the buyer the known flaws as they are now and ask them to accept those, even if they accepted earlier ones.';
+
+/** Tools whose message to the seller says "the buyer accepted these flaws". They wait a turn after the flaws changed. */
+export const FLAW_ACCEPTING_TOOLS = ['propose_deal', 'submit_trade'];
+
 export const CHAT_POLL_MS = 2_000;
 
 /** Buyers and sellers are in Georgia for now: the date note the agent sees is in this time zone. */

@@ -10,6 +10,7 @@ import { StepDetails } from '@/features/listings/components/step-details';
 import { StepListing } from '@/features/listings/components/step-listing';
 import { StepReview } from '@/features/listings/components/step-review';
 import { StepRules } from '@/features/listings/components/step-rules';
+import { UnclearNotes } from '@/features/listings/components/unclear-notes';
 import { EMPTY_LISTING, SELL_STEP_FIELDS } from '@/features/listings/constants/sell';
 import { usePublishListing } from '@/features/listings/hooks/use-publish-listing';
 import { useSellStore } from '@/features/listings/hooks/useSellStore';
@@ -35,6 +36,7 @@ export const SellWizard = () => {
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(publishListing, showFirstProblem)} noValidate className="flex flex-col gap-8">
         <SellProgress />
+        {Step === StepDetails && <UnclearNotes />}
         <Step />
         {step > 0 && <SellNav />}
       </form>
