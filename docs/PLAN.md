@@ -304,3 +304,8 @@ Paid steps follow the usual rule: an estimate first, then Nika's OK for that run
   - README, deploy guide (`docs/DEPLOY.md`), 1-minute demo video and screenshot (`docs/demo.mp4`, `docs/screenshot.png`);
   - **Waiting on Nika:** Atlas, Upstash and Vercel accounts and the steps in `docs/DEPLOY.md`; then the live smoke test,
     the portfolio entry (needs the live URL), the sender.ge key, and a contact line on the privacy page.
+- **After launch, the minimum closed on every path:** the engine never let an offer below the floor through, but other paths
+  weren't checked. Now: the buyer's currency is a tool input checked in code; trades need the buyer's own value for the
+  item, and value plus cash must reach the floor (three refused trades are the limit, with the same reply as an
+  unsuitable item); money dressed up as a trade goes back to `make_offer`; a viewing time or a logged question can't
+  carry an amount; `sendDealService` checks the car's status and the floor again just before the seller is messaged.

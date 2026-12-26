@@ -5,11 +5,13 @@ vi.mock('@/features/chat/repository/conversation', () => ({ conversationReposito
 vi.mock('@/features/chat/service/review-trade.service', () => ({ reviewTradeService: vi.fn() }));
 vi.mock('@/features/deals/repository/deal', () => ({ dealRepository: { findById: vi.fn() } }));
 vi.mock('@/features/deals/service/send-deal.service', () => ({ sendDealService: vi.fn() }));
-vi.mock('@/features/negotiation/repository/negotiation', () => ({ negotiationRepository: { find: vi.fn() } }));
+vi.mock('@/features/negotiation/repository/negotiation', () => ({ negotiationRepository: { findOrStart: vi.fn(), countRefusedTrade: vi.fn() } }));
+vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { findFloor: vi.fn(async () => 9_000) } }));
 
 import { conversationRepository } from '@/features/chat/repository/conversation';
 import { reviewTradeService } from '@/features/chat/service/review-trade.service';
 import { type StoredConversation } from '@/features/chat/types/chat';
+import { type SubmitTradeInputType } from '@/features/chat/validations/agent-tools';
 import { sendDealService } from '@/features/deals/service/send-deal.service';
 import { type StoredListing } from '@/features/listings/types/listing';
 import { negotiationRepository } from '@/features/negotiation/repository/negotiation';
@@ -17,16 +19,21 @@ import { type StoredNegotiation } from '@/features/negotiation/types/negotiation
 
 import { submitTradeService } from './submit-trade.service';
 
-const listing = { _id: new ObjectId(), askingPrice: 10_000, trades: { allowed: true, rules: '' } } as StoredListing;
+const listing = { _id: new ObjectId(), askingPrice: 10_000, currency: 'USD', trades: { allowed: true, rules: '' } } as StoredListing;
 const buyer = { name: 'Levan', phone: '+995555000000', telegramUserId: 1, telegramChatId: 2, verifiedAt: new Date() };
 const conversation = { _id: new ObjectId(), buyer } as StoredConversation;
-const input = { item: 'Honda Fit 2012, 150,000 km, good condition', cash_from_buyer: 2_000, cash_from_seller: 0, viewing_time: 'Saturday 11:00' };
-const submit = (chat = conversation, car = listing) => submitTradeService({ listing: car, conversation: chat, input });
+const input: SubmitTradeInputType = {
+  item: 'Honda Fit 2012, 150,000 km, good condition', item_value: 7_500, cash_from_buyer: 2_000, cash_from_seller: 0, currency: 'USD',
+  viewing_time: 'Saturday 11:00',
+};
+const negotiation = { _id: new ObjectId(), dealId: null } as StoredNegotiation;
+const submit = (chat = conversation, car = listing, changes: Partial<SubmitTradeInputType> = {}) =>
+  submitTradeService({ listing: car, conversation: chat, input: { ...input, ...changes } });
 
 describe('submitTradeService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(negotiationRepository.find).mockResolvedValue(null);
+    vi.mocked(negotiationRepository.findOrStart).mockResolvedValue(negotiation);
     vi.mocked(reviewTradeService).mockResolvedValue({ data: { verdict: 'forward', reason: 'A car of real value.' }, status: 200 });
     vi.mocked(sendDealService).mockResolvedValue({ data: { result: 'sent' }, status: 200 });
   });
@@ -35,7 +42,7 @@ describe('submitTradeService', () => {
     expect((await submit()).data).toMatchObject({ result: 'sent' });
     expect(sendDealService).toHaveBeenCalledWith({
       listing, conversation, kind: 'trade', price: 2_000, viewingTime: 'Saturday 11:00',
-      trade: { item: input.item, cashFromBuyer: 2_000, cashFromSeller: 0 },
+      trade: { item: input.item, itemValue: 7_500, cashFromBuyer: 2_000, cashFromSeller: 0 },
     });
   });
 
@@ -43,6 +50,45 @@ describe('submitTradeService', () => {
     vi.mocked(reviewTradeService).mockResolvedValue({ data: { verdict, reason: 'x' }, status: 200 });
 
     expect((await submit()).data).toMatchObject({ result: verdict === 'scam' ? 'scam_pattern' : 'not_worth_sending' });
+    expect(sendDealService).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { name: 'an old bicycle plus some cash', changes: { item: 'An old mountain bicycle', item_value: 100, cash_from_buyer: 5_000 } },
+    { name: 'one below the minimum', changes: { item_value: 6_999 } },
+    { name: 'a car whose cash back takes it below', changes: { item_value: 9_500, cash_from_buyer: 0, cash_from_seller: 501 } },
+  ])("refuses a trade that doesn't reach the minimum ($name), without saying so or asking the model", async ({ changes }) => {
+    const { data } = await submit(conversation, listing, changes);
+
+    expect(data).toMatchObject({ result: 'not_worth_sending' });
+    expect(JSON.stringify(data)).not.toMatch(/9,000|9000|minimum|low|enough/i);
+    expect(negotiationRepository.countRefusedTrade).toHaveBeenCalledWith(negotiation._id);
+    expect(reviewTradeService).not.toHaveBeenCalled();
+    expect(sendDealService).not.toHaveBeenCalled();
+  });
+
+  it('gives a trade below the minimum the same answer as an unsuitable one, so it says nothing about the minimum', async () => {
+    const low = await submit(conversation, listing, { item_value: 100 });
+    vi.mocked(reviewTradeService).mockResolvedValue({ data: { verdict: 'absurd', reason: 'x' }, status: 200 });
+
+    expect(low).toEqual(await submit());
+  });
+
+  it('sends a trade that reaches the minimum exactly', async () => {
+    expect((await submit(conversation, listing, { item_value: 7_000 })).data).toMatchObject({ result: 'sent' });
+  });
+
+  it('takes no more trades from a buyer after three refused ones', async () => {
+    vi.mocked(negotiationRepository.findOrStart).mockResolvedValue({ ...negotiation, refusedTrades: 3 });
+
+    expect((await submit()).data).toMatchObject({ result: 'no_more_trades' });
+    expect(sendDealService).not.toHaveBeenCalled();
+  });
+
+  it('sends cash dressed up as a trade back to the price check', async () => {
+    vi.mocked(reviewTradeService).mockResolvedValue({ data: { verdict: 'cash', reason: 'Money, not an item.' }, status: 200 });
+
+    expect((await submit()).data).toMatchObject({ result: 'cash_offer', next: expect.stringContaining('make_offer') });
     expect(sendDealService).not.toHaveBeenCalled();
   });
 
@@ -54,7 +100,7 @@ describe('submitTradeService', () => {
   it('needs a verified buyer, and one deal per buyer and car', async () => {
     expect((await submit({ ...conversation, buyer: null })).data).toMatchObject({ result: 'needs_verification' });
     expect(conversationRepository.requestVerification).toHaveBeenCalledWith(conversation._id);
-    vi.mocked(negotiationRepository.find).mockResolvedValue({ dealId: new ObjectId() } as StoredNegotiation);
+    vi.mocked(negotiationRepository.findOrStart).mockResolvedValue({ ...negotiation, dealId: new ObjectId() });
     expect((await submit()).data).toMatchObject({ result: 'deal_sent' });
     expect(reviewTradeService).not.toHaveBeenCalled();
   });

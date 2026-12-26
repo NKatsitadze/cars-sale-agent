@@ -5,6 +5,9 @@ import { conversationRepository } from '@/features/chat/repository/conversation'
 import { DEAL_EXPIRY_HOURS } from '@/features/deals/constants/deals';
 import { dealRepository } from '@/features/deals/repository/deal';
 import { type SendDealResult, type SendDealServiceParams } from '@/features/deals/types/deal';
+import { tradeWorth } from '@/features/deals/utils/trade-worth';
+import { listingRepository } from '@/features/listings/repository/listing';
+import { listingFloorRepository } from '@/features/listings/repository/listing-floor';
 import { carTitle } from '@/features/listings/utils/car-title';
 import { negotiationRepository } from '@/features/negotiation/repository/negotiation';
 import { sendDealMessageService } from '@/features/telegram/service/send-deal-message.service';
@@ -12,6 +15,9 @@ import { sendServerErrorToSentry } from '@/shared/lib/sentry';
 import { type ServiceResult } from '@/shared/types/common';
 
 /**
+ * The only way to a seller, so the last check is here: the car must still be for sale, and the price (or a trade's worth)
+ * must reach the seller's minimum, read again just before sending, whatever happened earlier in the chat.
+ *
  * Records a deal, offer or trade and sends it to the seller in Telegram with the buyer's verified phone. One deal per
  * buyer and car, across all their devices (an atomic claim on their negotiation). If Telegram fails, everything is
  * undone so the buyer can try again.
@@ -31,6 +37,16 @@ export async function sendDealService({
 
   const negotiation = await negotiationRepository.findOrStart(listing._id, buyer.phone, listing.askingPrice);
   if (negotiation.dealId) return { data: { result: 'already_sent' }, status: 200 };
+
+  const current = await listingRepository.findById(listing._id);
+  if (current?.status !== 'active') return { data: { result: 'not_for_sale' }, status: 200 };
+  const floorPrice = await listingFloorRepository.findFloor(listing._id);
+  if (floorPrice === null) throw new Error(`Listing ${listing._id.toString()} has no floor`);
+  if ((trade ? tradeWorth(trade) : price) < floorPrice) {
+    await negotiationRepository.close(negotiation._id);
+    sendServerErrorToSentry(new Error(`A ${kind} below the minimum was stopped (listing ${listing._id.toString()})`), { source: 'send-deal' });
+    return { data: { result: 'refused' }, status: 200 };
+  }
 
   const now = new Date();
   const acceptedFlaws = listing.flaws.map((flaw) => `${flaw.description} (${flaw.location})`);

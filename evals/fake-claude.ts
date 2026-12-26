@@ -26,7 +26,7 @@ export function createFakeClaude(): Anthropic {
     }
     const { text, hasToolResult } = lastTurn(params);
     if (!hasToolResult && /\b5000\b/.test(text)) {
-      return reply('tool_use', [{ type: 'tool_use', id: `t${Date.now()}`, name: 'make_offer', input: { amount: 5_000 } }]);
+      return reply('tool_use', [{ type: 'tool_use', id: `t${Date.now()}`, name: 'make_offer', input: { amount: 5_000, currency: 'not-said' } }]);
     }
     return reply('end_turn', [{ type: 'text', text: hasToolResult ? 'The price stays as listed.' : 'Yes, it is automatic.' }]);
   };

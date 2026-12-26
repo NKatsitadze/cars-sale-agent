@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/features/chat/repository/conversation', () => ({ conversationRepository: { setDealStatus: vi.fn() } }));
 vi.mock('@/features/deals/repository/deal', () => ({ dealRepository: { create: vi.fn(), delete: vi.fn(), setSellerMessage: vi.fn() } }));
 vi.mock('@/features/auth/repository/user', () => ({ userRepository: { findById: vi.fn() } }));
-vi.mock('@/features/negotiation/repository/negotiation', () => ({ negotiationRepository: { findOrStart: vi.fn(), claimDeal: vi.fn(), releaseDeal: vi.fn() } }));
+vi.mock('@/features/negotiation/repository/negotiation', () => ({ negotiationRepository: { findOrStart: vi.fn(), claimDeal: vi.fn(), releaseDeal: vi.fn(), close: vi.fn() } }));
+vi.mock('@/features/listings/repository/listing', () => ({ listingRepository: { findById: vi.fn() } }));
+vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { findFloor: vi.fn() } }));
 vi.mock('@/features/telegram/service/send-deal-message.service', () => ({ sendDealMessageService: vi.fn() }));
 vi.mock('@/shared/lib/sentry', () => ({ sendServerErrorToSentry: vi.fn() }));
 
@@ -13,7 +15,10 @@ import { type StoredUser } from '@/features/auth/types/user';
 import { conversationRepository } from '@/features/chat/repository/conversation';
 import { type StoredConversation } from '@/features/chat/types/chat';
 import { dealRepository } from '@/features/deals/repository/deal';
+import { listingRepository } from '@/features/listings/repository/listing';
+import { listingFloorRepository } from '@/features/listings/repository/listing-floor';
 import { type StoredListing } from '@/features/listings/types/listing';
+import { type SendDealServiceParams } from '@/features/deals/types/deal';
 import { negotiationRepository } from '@/features/negotiation/repository/negotiation';
 import { type StoredNegotiation } from '@/features/negotiation/types/negotiation-record';
 import { sendDealMessageService } from '@/features/telegram/service/send-deal-message.service';
@@ -22,14 +27,15 @@ import { sendServerErrorToSentry } from '@/shared/lib/sentry';
 import { sendDealService } from './send-deal.service';
 
 const listing = {
-  _id: new ObjectId(), sellerId: new ObjectId(), askingPrice: 10_000, currency: 'USD',
+  _id: new ObjectId(), sellerId: new ObjectId(), status: 'active', askingPrice: 10_000, currency: 'USD',
   car: { make: 'Toyota', model: 'Prius', year: 2015 }, flaws: [{ description: 'Scratch', location: 'rear bumper' }],
 } as StoredListing;
 const buyer = { name: 'Levan', phone: '+995555000000', telegramUserId: 1, telegramChatId: 2, verifiedAt: new Date() };
 const conversation = { _id: new ObjectId(), buyer } as StoredConversation;
 const negotiation = { _id: new ObjectId(), dealId: null } as StoredNegotiation;
 const dealId = new ObjectId();
-const send = () => sendDealService({ listing, conversation, kind: 'deal', price: 9_800, viewingTime: 'Saturday 11:00', trade: null });
+const send = (changes: Partial<SendDealServiceParams> = {}) =>
+  sendDealService({ listing, conversation, kind: 'deal', price: 9_800, viewingTime: 'Saturday 11:00', trade: null, ...changes });
 
 describe('sendDealService', () => {
   beforeEach(() => {
@@ -39,6 +45,8 @@ describe('sendDealService', () => {
     vi.mocked(userRepository.findById).mockResolvedValue({ telegramChatId: 777 } as StoredUser);
     vi.mocked(dealRepository.create).mockResolvedValue(dealId);
     vi.mocked(sendDealMessageService).mockResolvedValue({ data: { messageId: 55 }, status: 200 });
+    vi.mocked(listingRepository.findById).mockResolvedValue(listing);
+    vi.mocked(listingFloorRepository.findFloor).mockResolvedValue(9_000);
   });
 
   it('records the deal, sends it to the seller with the verified phone, and keeps the message id', async () => {

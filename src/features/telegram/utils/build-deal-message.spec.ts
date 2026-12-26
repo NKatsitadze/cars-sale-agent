@@ -30,24 +30,26 @@ describe('buildDealMessage', () => {
   it('marks an offer as not agreed, for the seller to decide', () => {
     const { text } = buildDealMessage({ ...DEMO_DEAL, kind: 'offer' });
 
-    expect(text.split('\n').slice(0, 5)).toEqual([
+    expect(text.split('\n').slice(0, 6)).toEqual([
       '💬 Offer for your Toyota Prius 2015',
       '',
       'Buyer: Levan (demo), +995 555 00 00 00 (verified)',
       'Offer: $9,600 (you asked $10,000)',
+      'This is not below your minimum.',
       'Nothing is agreed yet: you decide whether to take it.',
     ]);
   });
 
   it('describes a trade: the item, the cash, the asking price, and that nothing is agreed', () => {
-    const trade = { item: 'Honda Fit 2012, 150,000 km, good condition', cashFromBuyer: 2_000, cashFromSeller: 0 };
+    const trade = { item: 'Honda Fit 2012, 150,000 km, good condition', itemValue: 7_500, cashFromBuyer: 2_000, cashFromSeller: 0 };
     const { text } = buildDealMessage({ ...DEMO_DEAL, kind: 'trade', trade });
 
-    expect(text.split('\n').slice(0, 8)).toEqual([
+    expect(text.split('\n').slice(0, 9)).toEqual([
       '🔄 Trade offer for your Toyota Prius 2015',
       '',
       'Buyer: Levan (demo), +995 555 00 00 00 (verified)',
       'Offered: Honda Fit 2012, 150,000 km, good condition',
+      'The buyer values it at $7,500 (not checked)',
       'Plus $2,000 from the buyer',
       'Your asking price: $10,000',
       'Nothing is agreed yet: you decide whether to take it.',

@@ -6,6 +6,7 @@ import { mongo } from '@/shared/lib/mongo';
 import { EVAL_CARS } from './cars';
 import { runChecks } from './checks';
 import { judgeConversation } from './judge';
+import { MINIMUM_SCENARIOS } from './minimum-scenarios';
 import { writeReport, type EvalRow } from './report';
 import { runConversation } from './run-conversation';
 import { EVAL_SCENARIOS, type EvalScenario } from './scenarios';
@@ -52,7 +53,7 @@ it('runs the fake-buyer eval', async () => {
   if (split === 'test' && process.env.EVAL_CONFIRM_TEST !== 'yes') {
     throw new Error('The test split is frozen: set EVAL_CONFIRM_TEST=yes only for the final run.');
   }
-  const scenarios = EVAL_SCENARIOS.filter((scenario) => scenario.split === split && (!only || only.includes(scenario.id)));
+  const scenarios = [...EVAL_SCENARIOS, ...MINIMUM_SCENARIOS].filter((scenario) => scenario.split === split && (!only || only.includes(scenario.id)));
   const jobs = scenarios.flatMap((scenario) => Array.from({ length: reps }, (_, rep) => () => runOne(scenario, rep + 1)));
 
   trackUsage(anthropic.get());

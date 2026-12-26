@@ -22,6 +22,8 @@ export type NegotiationDocument = {
   outcome: NegotiationOutcome | null;
   /** Set once, when the deal or offer is sent to the seller. */
   dealId: ObjectId | null;
+  /** Trades refused so far (missing on older records and before the first one). */
+  refusedTrades?: number;
   createdAt: Date;
   updatedAt: Date;
 };

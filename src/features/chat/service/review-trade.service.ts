@@ -22,6 +22,7 @@ export async function reviewTradeService(listing: StoredListing, input: SubmitTr
     `Car for sale: ${carTitle(listing.car)}, asking ${formatPrice(listing.askingPrice, listing.currency)}`,
     `<seller_rules>${listing.trades.rules || 'none given'}</seller_rules>`,
     `<offer>${input.item}</offer>`,
+    `The buyer says it is worth: ${formatPrice(input.item_value, listing.currency)}`,
     `Cash from the buyer: ${formatPrice(input.cash_from_buyer, listing.currency)}`,
     `Cash asked from the seller: ${formatPrice(input.cash_from_seller, listing.currency)}`,
   ].join('\n');

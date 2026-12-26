@@ -39,6 +39,9 @@ unanswered link pauses itself; chats and buyers' numbers are deleted 30 days aft
   is absent from every request sent to the model during a negotiation that probes down to it.
 - **Deals use stored prices, not the model's.** `propose_deal` takes the price from the negotiation record; one deal per
   buyer and car (an atomic claim), undone if Telegram can't deliver it.
+- **One last check before the seller.** Whatever happened in the chat, the service that messages the seller reads the car
+  and the minimum again and stops anything below it. Trades count too: the buyer's own value for the item plus their cash
+  must reach the minimum. An amount in another currency is never counted as if it were the car's.
 - **The agent never mentions other buyers** (no pressure, real or invented), never shares the seller's details, never
   asks for payment, and says it is an AI.
 

@@ -4,10 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/features/chat/repository/conversation', () => ({ conversationRepository: { requestVerification: vi.fn() } }));
 vi.mock('@/features/listings/repository/listing-floor', () => ({ listingFloorRepository: { findFloor: vi.fn() } }));
 vi.mock('@/features/deals/repository/deal', () => ({ dealRepository: { findById: vi.fn(async () => ({ status: 'in-progress' })) } }));
-vi.mock('@/features/negotiation/repository/negotiation', () => ({ negotiationRepository: { findOrStart: vi.fn(), save: vi.fn() } }));
+vi.mock('@/features/negotiation/repository/negotiation', () => ({ negotiationRepository: { findOrStart: vi.fn(), save: vi.fn(async () => true) } }));
 
 import { conversationRepository } from '@/features/chat/repository/conversation';
 import { type StoredConversation } from '@/features/chat/types/chat';
+import { type MakeOfferInputType } from '@/features/chat/validations/agent-tools';
 import { listingFloorRepository } from '@/features/listings/repository/listing-floor';
 import { type StoredListing } from '@/features/listings/types/listing';
 import { negotiationRepository } from '@/features/negotiation/repository/negotiation';
@@ -21,7 +22,8 @@ const buyer = { name: 'Levan', phone: '+995555000000', telegramUserId: 1, telegr
 const verified = { _id: new ObjectId(), buyer } as StoredConversation;
 const negotiation = (extra: Partial<StoredNegotiation> = {}) =>
   ({ _id: new ObjectId(), state: startNegotiation(10_000), outcome: null, dealId: null, ...extra }) as StoredNegotiation;
-const offer = (amount: number, conversation = verified, car = listing) => makeOfferService({ listing: car, conversation, input: { amount } });
+const offer = (amount: number, conversation = verified, car = listing, currency: MakeOfferInputType['currency'] = 'not-said') =>
+  makeOfferService({ listing: car, conversation, input: { amount, currency } });
 
 describe('makeOfferService', () => {
   beforeEach(() => {
@@ -79,6 +81,24 @@ describe('makeOfferService', () => {
     expect((await offer(5_000)).data).toMatchObject({ result: 'deal_in_progress' });
 
     expect(negotiationRepository.save).not.toHaveBeenCalled();
+  });
+
+  it.each(['GEL', 'EUR', 'other'] as const)('never counts an offer named in another currency (%s), even an unverified one', async (currency) => {
+    for (const chat of [verified, { ...verified, buyer: null }]) {
+      expect((await offer(9_500, chat, listing, currency)).data).toMatchObject({ result: 'wrong_currency', next: expect.stringContaining('USD') });
+    }
+    expect(negotiationRepository.findOrStart).not.toHaveBeenCalled();
+    expect(conversationRepository.requestVerification).not.toHaveBeenCalled();
+  });
+
+  it("counts an offer in the listing's own currency", async () => {
+    expect((await offer(10_000, verified, listing, 'USD')).data).toMatchObject({ result: 'agreed' });
+  });
+
+  it('asks to try again when another device changed the negotiation in between', async () => {
+    vi.mocked(negotiationRepository.save).mockResolvedValueOnce(false);
+
+    expect((await offer(10_000)).data).toMatchObject({ result: 'try_again' });
   });
 
   it('never puts the floor in what the agent reads', async () => {

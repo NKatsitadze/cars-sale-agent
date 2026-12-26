@@ -14,8 +14,8 @@ export type DealStatus = 'sent' | 'in-progress' | 'declined' | 'expired' | 'sold
 /** `telegramChatId` is null for a buyer verified by SMS: they follow their deal on the car's page. */
 export type DealBuyer = { name: string; phone: string; telegramChatId: number | null };
 
-/** What a buyer offered in a trade: an item, and cash in at most one direction. */
-export type TradeOffer = { item: string; cashFromBuyer: number; cashFromSeller: number };
+/** What a buyer offered in a trade: an item, what they say it is worth (missing on older deals), and cash in at most one direction. */
+export type TradeOffer = { item: string; itemValue?: number; cashFromBuyer: number; cashFromSeller: number };
 
 /** A deal or offer sent to the seller: a snapshot of what was agreed, so later listing edits don't change it. */
 export type DealDocument = {
@@ -69,7 +69,8 @@ export type SendDealServiceParams = {
   trade: TradeOffer | null;
 };
 
-export type SendDealResult = { result: 'sent' | 'already_sent' | 'not_sent' };
+/** `refused`: below the seller's minimum. `not_for_sale`: paused, sold or deleted since the buyer's message. */
+export type SendDealResult = { result: 'sent' | 'already_sent' | 'not_sent' | 'refused' | 'not_for_sale' };
 
 export type DecideDealServiceParams = { dealId: string; decision: DealDecision; sellerChatId: number };
 

@@ -8,7 +8,7 @@ import { type StoredListing } from '@/features/listings/types/listing';
 import { reviewTradeService } from './review-trade.service';
 
 const listing = { car: { make: 'Toyota', model: 'Prius', year: 2015 }, askingPrice: 10_000, currency: 'USD', trades: { allowed: true, rules: 'Only cars' } } as StoredListing;
-const offer = { item: 'iPhone 15', cash_from_buyer: 0, cash_from_seller: 0, viewing_time: 'Sat' };
+const offer = { item: 'iPhone 15', item_value: 900, cash_from_buyer: 0, cash_from_seller: 0, currency: 'USD' as const, viewing_time: 'Sat' };
 
 describe('reviewTradeService', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -23,6 +23,7 @@ describe('reviewTradeService', () => {
     expect(request.messages[0].content).toContain('<offer>iPhone 15</offer>');
     expect(request.messages[0].content).toContain('<seller_rules>Only cars</seller_rules>');
     expect(request.messages[0].content).toContain('asking 10,000 USD');
+    expect(request.messages[0].content).toContain('says it is worth: 900 USD');
   });
 
   it('forwards when the answer is unclear: the seller decides', async () => {

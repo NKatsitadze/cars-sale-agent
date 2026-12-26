@@ -316,7 +316,12 @@ when there is a real deal (Telegram message with the buyer's verified phone, pri
 
 **Money and safety (never break these):**
 - **The floor price never reaches the model.** It is never in a prompt, a tool result, a client payload or a log. Only
-  the negotiation engine (`src/features/negotiation/`) reads it. A spec checks the prompt builder output for it.
+  the callers of the negotiation engine and the last check before a seller is messaged (`send-deal.service.ts`) read it.
+  A spec checks the prompt builder output for it.
+- **Nothing below the floor reaches a seller.** `sendDealService` is the only way to one, and it reads the car and the floor
+  again just before sending: deals and offers by price, trades by the buyer's own value for the item plus the cash.
+  Amounts keep the currency the buyer said, and text a buyer can get to the seller (viewing time, questions, trade item)
+  may not name an amount.
 - **Code decides every number.** The model only phrases what the engine allows; it cannot invent a price. A deal can
   only be created through the engine's accept path, never from model text.
 - **The agent never mentions other buyers or offers**, real or invented. No tool result contains them.

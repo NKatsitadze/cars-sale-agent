@@ -28,8 +28,20 @@ export const negotiationRepository = {
     return (await negotiations()).findOne({ listingId, phone });
   },
 
-  async save(negotiationId: ObjectId, state: NegotiationState, outcome: NegotiationOutcome | null): Promise<void> {
-    await (await negotiations()).updateOne({ _id: negotiationId }, { $set: { state, outcome, updatedAt: new Date() } });
+  /** Saves a move only if nothing changed since `negotiation` was read (two devices of one buyer). False when it did. */
+  async save(negotiation: StoredNegotiation, state: NegotiationState, outcome: NegotiationOutcome | null): Promise<boolean> {
+    const unchanged = { _id: negotiation._id, dealId: null, 'state.offersMade': negotiation.state.offersMade, 'state.status': negotiation.state.status };
+    const { matchedCount } = await (await negotiations()).updateOne(unchanged, { $set: { state, outcome, updatedAt: new Date() } });
+    return matchedCount === 1;
+  },
+
+  /** Ends a negotiation without a deal, dropping any price it had reached. */
+  async close(negotiationId: ObjectId): Promise<void> {
+    await (await negotiations()).updateOne({ _id: negotiationId }, { $set: { 'state.status': 'ended', outcome: null, updatedAt: new Date() } });
+  },
+
+  async countRefusedTrade(negotiationId: ObjectId): Promise<void> {
+    await (await negotiations()).updateOne({ _id: negotiationId }, { $inc: { refusedTrades: 1 }, $set: { updatedAt: new Date() } });
   },
 
   /** Claims the negotiation for one deal. False when a deal was already sent (from this or another device). */

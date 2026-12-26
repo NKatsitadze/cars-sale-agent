@@ -3,6 +3,9 @@ import { type NegotiationStyle } from '@/features/negotiation/types/negotiation'
 /** Offers per buyer and listing. The last one is either a deal, an offer passed to the seller, or best and final. */
 export const MAX_BUYER_OFFERS = 3;
 
+/** Trades a buyer may have refused on one car. A limit, so the item's value can't be raised step by step to find the minimum. */
+export const MAX_REFUSED_TRADES = 3;
+
 /** Offers below this share of the asking price never move the price: the agent holds it and asks why. */
 export const SERIOUS_SHARE: Record<NegotiationStyle, number> = {
   firm: 0.95,

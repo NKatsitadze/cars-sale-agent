@@ -2,6 +2,7 @@ import 'server-only';
 
 import { conversationRepository } from '@/features/chat/repository/conversation';
 import { type AgentToolOutput, type AgentToolServiceParams } from '@/features/chat/types/chat';
+import { checkViewingTime } from '@/features/chat/utils/check-viewing-time';
 import { dealStatusOutput } from '@/features/chat/utils/deal-status-output';
 import { type ProposeDealInputType } from '@/features/chat/validations/agent-tools';
 import { DEAL_EXPIRY_HOURS } from '@/features/deals/constants/deals';
@@ -15,6 +16,8 @@ const ok = (output: AgentToolOutput) => ({ data: output, status: 200 });
 const RESULTS = {
   sent: `Sent. The seller will call the buyer on their verified number. An unanswered deal expires after ${DEAL_EXPIRY_HOURS} hours.`,
   already_sent: 'This deal was already sent to the seller, who will call the buyer.',
+  refused: 'There is no deal at that price and the negotiation is closed. Thank the buyer politely.',
+  not_for_sale: "This car isn't taking offers any more. Nothing was sent. Tell the buyer and thank them.",
   not_sent: "The seller couldn't be reached just now and nothing was sent. Ask the buyer to try again in a few minutes.",
 } as const;
 
@@ -40,6 +43,9 @@ export async function proposeDealService({
     return ok(dealStatusOutput(deal?.status ?? 'sent'));
   }
   if (!negotiation?.outcome) return ok({ result: 'not_agreed', next: 'Nothing is agreed yet. Prices go through make_offer first.' });
+
+  const wrongTime = checkViewingTime(input.viewing_time);
+  if (wrongTime) return ok(wrongTime);
 
   const { kind, price } = negotiation.outcome;
   const { data } = await sendDealService({ listing, conversation, kind, price, viewingTime: input.viewing_time, trade: null });

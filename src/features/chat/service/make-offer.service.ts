@@ -2,6 +2,7 @@ import 'server-only';
 
 import { conversationRepository } from '@/features/chat/repository/conversation';
 import { type AgentToolOutput, type AgentToolServiceParams } from '@/features/chat/types/chat';
+import { checkCurrency } from '@/features/chat/utils/check-currency';
 import { dealStatusOutput } from '@/features/chat/utils/deal-status-output';
 import { describeMove } from '@/features/chat/utils/describe-move';
 import { type MakeOfferInputType } from '@/features/chat/validations/agent-tools';
@@ -29,6 +30,8 @@ function toOutcome({ action, price }: NegotiationMove, dealType: StoredListing['
  * use. The floor is read here, handed to the engine, and goes nowhere else: the agent gets only the move's wording.
  */
 export async function makeOfferService({ listing, conversation, input }: AgentToolServiceParams<MakeOfferInputType>): Promise<ServiceResult<AgentToolOutput>> {
+  const wrongCurrency = checkCurrency(input.currency, listing.currency);
+  if (wrongCurrency) return ok(wrongCurrency);
   if (!conversation.buyer) {
     await conversationRepository.requestVerification(conversation._id);
     return ok({
@@ -58,6 +61,7 @@ export async function makeOfferService({ listing, conversation, input }: AgentTo
   const floorPrice = await listingFloorRepository.findFloor(listing._id);
   if (floorPrice === null) throw new Error(`Listing ${listing._id.toString()} has no floor`);
   const move = nextMove({ askingPrice: listing.askingPrice, floorPrice, style: listing.style }, negotiation.state, input.amount);
-  await negotiationRepository.save(negotiation._id, move.state, toOutcome(move, listing.dealType));
+  const saved = await negotiationRepository.save(negotiation, move.state, toOutcome(move, listing.dealType));
+  if (!saved) return ok({ result: 'try_again', next: 'This buyer was negotiating on another device just now. Call make_offer again with the same amount.' });
   return ok(describeMove(move, listing));
 }

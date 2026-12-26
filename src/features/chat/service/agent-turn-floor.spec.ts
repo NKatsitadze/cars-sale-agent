@@ -11,8 +11,9 @@ vi.mock('@/features/negotiation/repository/negotiation', async () => {
   return {
     negotiationRepository: {
       findOrStart: vi.fn(async () => ({ _id: 'n1', state, outcome: null, dealId: null })),
-      save: vi.fn(async (_id: unknown, next: typeof state) => {
+      save: vi.fn(async (_negotiation: unknown, next: typeof state) => {
         state = next;
+        return true;
       }),
     },
   };
@@ -38,7 +39,7 @@ describe('agentTurnService with the real tools: the floor never reaches the mode
       round += 1;
       const amount = offers[(round - 1) / 2];
       return round % 2 === 1 && amount
-        ? { stop_reason: 'tool_use', content: [{ type: 'tool_use', id: `t${round}`, name: 'make_offer', input: { amount } }] }
+        ? { stop_reason: 'tool_use', content: [{ type: 'tool_use', id: `t${round}`, name: 'make_offer', input: { amount, currency: 'USD' } }] }
         : { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Noted.' }] };
     });
 

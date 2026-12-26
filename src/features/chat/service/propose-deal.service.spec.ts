@@ -21,7 +21,8 @@ const listing = { _id: new ObjectId() } as StoredListing;
 const buyer = { name: 'Levan', phone: '+995555000000', telegramUserId: 1, telegramChatId: 2, verifiedAt: new Date() };
 const conversation = { _id: new ObjectId(), buyer } as StoredConversation;
 const negotiation = { _id: new ObjectId(), outcome: { kind: 'offer', price: 9_100 }, dealId: null } as StoredNegotiation;
-const propose = (chat = conversation) => proposeDealService({ listing, conversation: chat, input: { viewing_time: 'Saturday 11:00' } });
+const propose = (chat = conversation, viewingTime = 'Saturday 11:00') =>
+  proposeDealService({ listing, conversation: chat, input: { viewing_time: viewingTime } });
 
 describe('proposeDealService', () => {
   beforeEach(() => {
@@ -39,6 +40,20 @@ describe('proposeDealService', () => {
     vi.mocked(sendDealService).mockResolvedValue({ data: { result: 'not_sent' }, status: 200 });
 
     expect((await propose()).data).toMatchObject({ result: 'not_sent', next: expect.stringContaining('try again in a few minutes') });
+  });
+
+  it.each([
+    { result: 'refused', next: 'no deal' },
+    { result: 'not_for_sale', next: "isn't taking offers" },
+  ] as const)('tells the agent when the last check stopped the deal ($result)', async ({ result, next }) => {
+    vi.mocked(sendDealService).mockResolvedValue({ data: { result }, status: 200 });
+
+    expect((await propose()).data).toMatchObject({ result, next: expect.stringContaining(next) });
+  });
+
+  it('refuses a viewing time that carries an offer', async () => {
+    expect((await propose(conversation, 'Saturday 11:00, buyer pays $5,000')).data).toMatchObject({ result: 'only_a_time' });
+    expect(sendDealService).not.toHaveBeenCalled();
   });
 
   it('sends nothing for an unverified buyer or before a price is agreed', async () => {
